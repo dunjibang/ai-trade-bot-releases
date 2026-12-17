@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Confirmed - AI Trade Bot 인증 완료</title>
+  <style>
+    :root {
+      --bg: #0b1016;
+      --card: #151c26;
+      --border: #263140;
+      --text: #e5e7eb;
+      --sub: #94a3b8;
+      --gold: #f7a600;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --btn: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(600px 300px at 50% -10%, rgba(247, 166, 0, 0.14), transparent 70%),
+        var(--bg);
+      color: var(--text);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, -apple-system, sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 36px 28px 30px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+    .icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 800;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: var(--ok);
+    }
+    .icon.error {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: var(--err);
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+    p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--sub);
+    }
+    .steps {
+      margin: 22px 0 0;
+      padding: 14px 16px;
+      background: rgba(15, 20, 28, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-align: left;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .steps b { color: var(--gold); }
+    .footer {
+      margin-top: 22px;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .detail {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #fca5a5;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">AI Trade Bot</div>
+    <div id="icon" class="icon">✓</div>
+    <h1 id="title">이메일 인증이 완료되었습니다</h1>
+    <p id="desc">
+      회원가입 절차가 정상적으로 완료되었습니다.<br />
+      이 창을 닫고 <strong>AI Trade Bot</strong> 프로그램으로 돌아가 로그인해 주세요.
+    </p>
+    <div id="steps" class="steps">
+      1. <b>AI Trade Bot</b> 프로그램 실행<br />
+      2. 가입한 <b>이메일 · 비밀번호</b>로 로그인<br />
+      3. 이어서 <b>Bybit API</b>를 연결하면 바로 사용할 수 있습니다
+    </div>
+    <div id="detail" class="detail" style="display:none;"></div>
+    <div class="footer">© AI Trade Bot</div>
+  </main>
+
+  <script>
+    (function () {
+      var hash = window.location.hash || "";
+      var search = window.location.search || "";
+      var raw = (hash.startsWith("#") ? hash.slice(1) : hash) || (search.startsWith("?") ? search.slice(1) : search);
+      var params = new URLSearchParams(raw);
+      var err = params.get("error") || params.get("error_code");
+      var errDesc = params.get("error_description");
+
+      if (err) {
+        var icon = document.getElementById("icon");
+        icon.textContent = "!";
+        icon.classList.add("error");
+        document.getElementById("title").textContent = "인증 링크가 만료되었거나 유효하지 않습니다";
+        document.getElementById("desc").innerHTML =
+          "이미 인증이 완료된 링크이거나 유효 시간이 지났습니다.<br />" +
+          "<strong>AI Trade Bot</strong>에서 로그인을 시도하시거나 다시 인증 메일을 요청해 주세요.";
+        document.getElementById("steps").innerHTML =
+          "• 이미 인증을 눌렀다면 바로 <b>로그인</b>해 보세요.<br />" +
+          "• 로그인이 안 되면 가장 최근에 받은 메일의 링크를 열어 주세요.";
+        if (errDesc) {
+          var d = document.getElementById("detail");
+          d.style.display = "block";
+          d.textContent = "오류 정보: " + decodeURIComponent(errDesc.replace(/\+/g, " "));
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
