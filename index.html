@@ -73,9 +73,24 @@
       font-weight: 700;
     }
     .nav-links a:hover { color: var(--text); }
+    .hero-band {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(11, 16, 22, 0.56) 0%, rgba(11, 16, 22, 0.42) 48%, rgba(11, 16, 22, 0.96) 94%, #0b1016 100%),
+        url('./hero_bg.png') center 35% / cover no-repeat;
+    }
     .hero {
-      padding: 68px 0 42px;
+      padding: 84px 0 54px;
       text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+    .hero h1 {
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
+    }
+    .hero .lead {
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
     }
     .pill {
       display: inline-block;
@@ -245,8 +260,9 @@
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="hero">
+  <div class="hero-band">
+    <div class="wrap">
+      <section class="hero">
       <div class="pill">Windows 데스크톱 · Bybit 현물 / 선물 자동매매</div>
       <h1>데이터와 <span>AI 2단계 검수</span>로<br />더 단단한 자동매매</h1>
       <p class="lead">
@@ -263,6 +279,10 @@
       </div>
       <div class="meta-note" id="hero-meta">Windows 10 / 11 (64-bit) · 자동 업데이트 지원</div>
     </section>
+    </div>
+  </div>
+
+  <main class="wrap">
 
     <section class="section" id="download">
       <div class="dl-card">
