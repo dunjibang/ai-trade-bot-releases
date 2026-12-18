@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Trade Bot - Bybit 자동매매 프로그램</title>
+  <style>
+    :root {
+      --bg: #0b1016;
+      --card: #151c26;
+      --card-sub: #10161f;
+      --border: #263140;
+      --text: #f1f5f9;
+      --sub: #94a3b8;
+      --gold: #f7a600;
+      --gold-hover: #ffb726;
+      --blue: #2563eb;
+      --green: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 80% 10%, rgba(247, 166, 0, 0.10), transparent 36%),
+        radial-gradient(circle at 12% 20%, rgba(37, 99, 235, 0.10), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', Arial, sans-serif;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    header {
+      border-bottom: 1px solid rgba(38, 49, 64, 0.7);
+      background: rgba(11, 16, 22, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .logo {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold);
+      display: inline-block;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 14px;
+      color: var(--sub);
+      font-weight: 700;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .hero {
+      padding: 68px 0 42px;
+      text-align: center;
+    }
+    .pill {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(247, 166, 0, 0.45);
+      background: rgba(247, 166, 0, 0.12);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(30px, 5vw, 46px);
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+    h1 span { color: var(--gold); }
+    .lead {
+      max-width: 640px;
+      margin: 0 auto 28px;
+      font-size: 16px;
+      color: #cbd5e1;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--gold);
+      color: #111827;
+    }
+    .btn-primary:hover { background: var(--gold-hover); }
+    .btn-secondary {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover { border-color: var(--gold); }
+    .meta-note {
+      font-size: 12px;
+      color: var(--sub);
+    }
+    .section {
+      padding: 28px 0;
+    }
+    .dl-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .dl-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ver-badge {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .changelog {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card-icon {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--sub);
+    }
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 6px;
+    }
+    .section-sub {
+      font-size: 13px;
+      color: var(--sub);
+      margin: 0 0 12px;
+    }
+    .notice {
+      background: rgba(247, 166, 0, 0.08);
+      border: 1px solid rgba(247, 166, 0, 0.28);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 18px;
+    }
+    footer {
+      margin-top: 48px;
+      border-top: 1px solid var(--border);
+      padding: 24px 0 38px;
+      font-size: 12px;
+      color: #64748b;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    footer a:hover { color: var(--gold); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="logo" href="./"><span class="logo-dot"></span>AI Trade Bot</a>
+      <nav class="nav-links">
+        <a href="#features">주요 기능</a>
+        <a href="#download">다운로드</a>
+        <a href="./reviews.html">전체 후기</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="pill">Windows 데스크톱 · Bybit 현물 / 선물 자동매매</div>
+      <h1>데이터와 <span>AI 2단계 검수</span>로<br />더 단단한 자동매매</h1>
+      <p class="lead">
+        실시간 고래 수급 분석, 차트 직접 주문·드래그 정정, AI 기반 진입 검수까지
+        하나의 Windows 프로그램에서 간편하게 운용하세요.
+      </p>
+      <div class="cta-row">
+        <a id="hero-dl-btn" class="btn btn-primary" href="https://github.com/dunjibang/ai-trade-bot-releases/releases" target="_blank" rel="noopener">
+          ⬇ 프로그램 다운로드
+        </a>
+        <a class="btn btn-secondary" href="./reviews.html">
+          💬 사용자 후기 보기
+        </a>
+      </div>
+      <div class="meta-note" id="hero-meta">Windows 10 / 11 (64-bit) · 자동 업데이트 지원</div>
+    </section>
+
+    <section class="section" id="download">
+      <div class="dl-card">
+        <div style="flex:1; min-width:260px;">
+          <div class="dl-title">
+            최신 버전 다운로드
+            <span class="ver-badge" id="ver-badge">최신 버전 확인 중...</span>
+          </div>
+          <div class="meta-note" id="ver-date">GitHub Releases를 통해 안전하게 배포됩니다.</div>
+          <ul class="changelog" id="changelog">
+            <li>AI Trade Bot 런처(`AITradeBot_start.exe`)로 실행하면 이후 업데이트가 자동 적용됩니다.</li>
+          </ul>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; min-width:210px;">
+          <a id="card-dl-btn" class="btn btn-primary" href="https://github.com/dunjibang/ai-trade-bot-releases/releases" target="_blank" rel="noopener">
+            ⬇ 최신 버전 받기
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/dunjibang/ai-trade-bot-releases/releases" target="_blank" rel="noopener" style="font-size:13px; padding:9px 16px;">
+            전체 릴리스 내역
+          </a>
+        </div>
+      </div>
+
+      <div class="notice">
+        <strong>※ 안내:</strong> 본 프로그램은 투자 보조 및 자동매매 실행 도구이며 수익을 보장하지 않습니다.
+        최초 사용 시 <strong>모의투자(Demo)</strong> 모드에서 충분히 검증하신 뒤 실전 거래를 권장합니다.
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <h2 class="section-title">핵심 기능</h2>
+      <p class="section-sub">실전 매매와 자산 관리에 꼭 필요한 기능만 깔끔하게 담았습니다.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="card-icon">🤖</div>
+          <h3>AI 2단계 검수</h3>
+          <p>Gemini AI가 진입 직전 차트 흐름과 수급을 한 번 더 점검해 무리한 진입을 줄여줍니다.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🐋</div>
+          <h3>실시간 고래 수급</h3>
+          <p>현물·선물 체결 매집, 호가 대기벽, 미결제약정(OI) 변화를 실시간 그래프로 추적합니다.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📈</div>
+          <h3>차트 직접 주문·정정</h3>
+          <p>진입·손절·익절·대기주문 선을 차트에서 한눈에 보고 마우스로 바로 이동할 수 있습니다.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔄</div>
+          <h3>자금 이동 통합 지원</h3>
+          <p>업비트 ↔ 바이비트 · 개인지갑 이체와 Funding ↔ Unified 계좌 이동을 앱 안에서 처리합니다.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <div>© AI Trade Bot. All rights reserved.</div>
+    <div style="display:flex; gap:16px;">
+      <a href="./reviews.html">전체 후기</a>
+      <a href="https://github.com/dunjibang/ai-trade-bot-releases/releases" target="_blank" rel="noopener">Releases</a>
+    </div>
+  </footer>
+
+  <script>
+    const RELEASES_PAGE = "https://github.com/dunjibang/ai-trade-bot-releases/releases";
+
+    async function loadVersionInfo() {
+      const badge = document.getElementById("ver-badge");
+      const dateEl = document.getElementById("ver-date");
+      const heroMeta = document.getElementById("hero-meta");
+      const heroBtn = document.getElementById("hero-dl-btn");
+      const cardBtn = document.getElementById("card-dl-btn");
+      const logEl = document.getElementById("changelog");
+
+      try {
+        const res = await fetch("./versions.json?t=" + Date.now());
+        if (!res.ok) throw new Error("fetch failed");
+        const data = await res.json();
+        const latest = String(data.latest || "").trim();
+        const list = Array.isArray(data.versions) ? data.versions : [];
+        const entry = list.find(v => String(v.version || "").trim() === latest) || list[0] || {};
+
+        const verTxt = latest ? `v${latest}` : "최신 버전";
+        badge.textContent = verTxt;
+        heroMeta.textContent = `Windows 10 / 11 (64-bit) · 최신 ${verTxt} · 자동 업데이트 지원`;
+
+        if (entry.released_at) {
+          dateEl.textContent = `배포일: ${entry.released_at}`;
+        }
+
+        const rawUrl = String(entry.download_url || "").trim();
+        const safeUrl = rawUrl && !rawUrl.includes("YOUR_ORG") && rawUrl.startsWith("https://")
+          ? rawUrl
+          : RELEASES_PAGE;
+        heroBtn.href = safeUrl;
+        cardBtn.href = safeUrl;
+        cardBtn.textContent = `⬇ ${verTxt} 다운로드`;
+
+        if (Array.isArray(entry.changelog) && entry.changelog.length) {
+          logEl.innerHTML = "";
+          entry.changelog.forEach(item => {
+            const li = document.createElement("li");
+            li.textContent = String(item);
+            logEl.appendChild(li);
+          });
+        }
+      } catch (_err) {
+        badge.textContent = "GitHub Releases";
+        heroBtn.href = RELEASES_PAGE;
+        cardBtn.href = RELEASES_PAGE;
+      }
+    }
+
+    loadVersionInfo();
+  </script>
+</body>
+</html>
