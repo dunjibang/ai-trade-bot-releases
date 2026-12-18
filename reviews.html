@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Trade Bot - 전체 후기</title>
+  <style>
+    :root {
+      --bg: #0b1016;
+      --card: #151c26;
+      --card-sub: #10161f;
+      --border: #263140;
+      --text: #f1f5f9;
+      --sub: #94a3b8;
+      --gold: #f7a600;
+      --blue: #2563eb;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', Arial, sans-serif;
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 36px 18px 64px;
+    }
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .brand {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+    }
+    .stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      min-width: 118px;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--sub);
+    }
+    .stat-val {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--sub);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover {
+      color: var(--text);
+      border-color: var(--gold);
+    }
+    .chip.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #111827;
+    }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .item-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .meta-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .badge-review { background: rgba(247, 166, 0, 0.18); color: #fbbf24; }
+    .badge-bug { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .badge-feature { background: rgba(37, 99, 235, 0.22); color: #93c5fd; }
+    .nick {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .stars {
+      color: var(--gold);
+      font-size: 14px;
+      letter-spacing: 1px;
+    }
+    .date {
+      font-size: 12px;
+      color: var(--sub);
+    }
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: var(--text);
+    }
+    .content {
+      font-size: 14px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+    .reply {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--card-sub);
+      border-left: 3px solid var(--gold);
+      border-radius: 6px;
+      font-size: 13px;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .reply-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 3px;
+    }
+    .empty, .error {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px 18px;
+      text-align: center;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    .error { color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+    footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <div class="brand">AI Trade Bot</div>
+        <h1>사용자 후기 · 개선사항</h1>
+      </div>
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">등록 글</div>
+          <div class="stat-val" id="stat-count">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">후기 평균 별점</div>
+          <div class="stat-val" id="stat-avg">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="filters" id="filters">
+      <button class="chip active" data-cat="">전체</button>
+      <button class="chip" data-cat="review">후기</button>
+      <button class="chip" data-cat="bug">개선사항</button>
+      <button class="chip" data-cat="feature">추가 기능 요청</button>
+    </div>
+
+    <div class="list" id="list">
+      <div class="empty">불러오는 중...</div>
+    </div>
+
+    <footer>
+      이메일·API 키·로그 등 민감 정보는 공개되지 않습니다. &copy; AI Trade Bot
+    </footer>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://bclefyukusfssatjbkdl.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_TFyCdwsdIi8ETnmCJIL6gw_M9-izLu-";
+
+    const CAT_LABELS = {
+      review: "후기",
+      bug: "개선사항",
+      feature: "추가 기능 요청",
+    };
+
+    let allRows = [];
+    let currentCat = "";
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso).slice(0, 10);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function renderStars(n) {
+      const r = Math.max(0, Math.min(5, Number(n) || 0));
+      if (!r) return "";
+      return `<span class="stars">${"★".repeat(r)}${ "☆".repeat(5 - r) }</span>`;
+    }
+
+    function updateStats(rows) {
+      document.getElementById("stat-count").textContent = `${rows.length}건`;
+      const rated = rows.filter(r => r.category === "review" && Number(r.rating) > 0);
+      if (rated.length) {
+        const avg = rated.reduce((sum, r) => sum + Number(r.rating), 0) / rated.length;
+        document.getElementById("stat-avg").textContent = `★ ${avg.toFixed(1)}`;
+      } else {
+        document.getElementById("stat-avg").textContent = "-";
+      }
+    }
+
+    function renderList() {
+      const host = document.getElementById("list");
+      const rows = currentCat ? allRows.filter(r => r.category === currentCat) : allRows;
+      updateStats(allRows);
+
+      if (!rows.length) {
+        host.innerHTML = `<div class="empty">아직 등록된 글이 없습니다.</div>`;
+        return;
+      }
+
+      host.innerHTML = rows.map(r => {
+        const cat = r.category || "review";
+        const catLabel = CAT_LABELS[cat] || cat;
+        const badgeCls = cat === "bug" ? "badge-bug" : (cat === "feature" ? "badge-feature" : "badge-review");
+        const ver = r.app_version ? ` · v${escapeHtml(r.app_version)}` : "";
+        const replyHtml = r.admin_reply
+          ? `<div class="reply"><div class="reply-tag">운영자 답변</div>${escapeHtml(r.admin_reply)}</div>`
+          : "";
+        return `
+          <article class="item">
+            <div class="item-top">
+              <div class="meta-left">
+                <span class="badge ${badgeCls}">${escapeHtml(catLabel)}</span>
+                <span class="nick">${escapeHtml(r.nickname || "익명")}</span>
+                ${cat === "review" ? renderStars(r.rating) : ""}
+              </div>
+              <span class="date">${escapeHtml(formatDate(r.created_at))}${ver}</span>
+            </div>
+            <h3 class="title">${escapeHtml(r.title || "")}</h3>
+            <p class="content">${escapeHtml(r.content || "")}</p>
+            ${replyHtml}
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadReviews() {
+      const host = document.getElementById("list");
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_reviews`, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ p_category: null, p_limit: 100 }),
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        allRows = Array.isArray(data) ? data : [];
+        renderList();
+      } catch (err) {
+        host.innerHTML = `<div class="error">후기를 불러오지 못했습니다. (${escapeHtml(err.message)})</div>`;
+      }
+    }
+
+    document.getElementById("filters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      currentCat = btn.dataset.cat || "";
+      renderList();
+    });
+
+    loadReviews();
+  </script>
+</body>
+</html>
