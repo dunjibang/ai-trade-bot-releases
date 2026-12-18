@@ -254,7 +254,7 @@
         하나의 Windows 프로그램에서 간편하게 운용하세요.
       </p>
       <div class="cta-row">
-        <a id="hero-dl-btn" class="btn btn-primary" href="https://github.com/dunjibang/ai-trade-bot-releases/releases" target="_blank" rel="noopener">
+        <a id="hero-dl-btn" class="btn btn-primary" href="./releases.html">
           ⬇ 프로그램 다운로드
         </a>
         <a class="btn btn-secondary" href="./reviews.html">
@@ -277,7 +277,7 @@
           </ul>
         </div>
         <div style="display:flex; flex-direction:column; gap:8px; min-width:210px;">
-          <a id="card-dl-btn" class="btn btn-primary" href="https://github.com/dunjibang/ai-trade-bot-releases/releases" target="_blank" rel="noopener">
+          <a id="card-dl-btn" class="btn btn-primary" href="./releases.html">
             ⬇ 최신 버전 받기
           </a>
           <a class="btn btn-secondary" href="./releases.html" style="font-size:13px; padding:9px 16px;">
@@ -329,7 +329,7 @@
   </footer>
 
   <script>
-    const RELEASES_PAGE = "https://github.com/dunjibang/ai-trade-bot-releases/releases";
+    const RELEASES_PAGE = "./releases.html";
 
     async function loadVersionInfo() {
       const badge = document.getElementById("ver-badge");
@@ -361,6 +361,7 @@
           : RELEASES_PAGE;
         heroBtn.href = safeUrl;
         cardBtn.href = safeUrl;
+        if (safeUrl === RELEASES_PAGE) { heroBtn.removeAttribute("target"); cardBtn.removeAttribute("target"); }
         cardBtn.textContent = `⬇ ${verTxt} 다운로드`;
 
         if (Array.isArray(entry.changelog) && entry.changelog.length) {
