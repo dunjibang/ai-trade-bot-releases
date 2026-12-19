@@ -191,28 +191,60 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-top: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .card-icon {
-      font-size: 22px;
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      border-bottom: 1px solid var(--border);
+      background: #0b1220;
+    }
+    .card-body {
+      padding: 18px 20px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 11px;
+      font-weight: 700;
       margin-bottom: 8px;
     }
     .card h3 {
-      margin: 0 0 6px;
-      font-size: 16px;
+      margin: 0 0 8px;
+      font-size: 16.5px;
       font-weight: 800;
+      color: #f8fafc;
     }
     .card p {
       margin: 0;
-      font-size: 13px;
+      font-size: 13.5px;
+      line-height: 1.65;
       color: var(--sub);
     }
     .section-title {
@@ -318,27 +350,55 @@
 
     <section class="section" id="features">
       <h2 class="section-title">핵심 기능</h2>
-      <p class="section-sub">실전 매매와 자산 관리에 꼭 필요한 기능만 깔끔하게 담았습니다.</p>
+      <p class="section-sub">실전 매매부터 글로벌 고래 추적, 자금 이동, AI 리스크 검수까지 하나의 프로그램에 담았습니다.</p>
       <div class="grid">
         <div class="card">
-          <div class="card-icon">🤖</div>
-          <h3>AI 2단계 검수</h3>
-          <p>Gemini AI가 진입 직전 차트 흐름과 수급을 한 번 더 점검해 무리한 진입을 줄여줍니다.</p>
+          <img class="card-thumb" src="./feature_1.png" alt="현물·선물·모의·실전 통합 매매" loading="lazy" />
+          <div class="card-body">
+            <span class="card-num">01 · 통합 환경</span>
+            <h3>현물·선물 · 모의·실전 올인원</h3>
+            <p>Bybit(바이비트)의 현물 모의투자, 현물 실전투자, 선물 모의투자, 선물 실전투자를 한곳에서 직관적으로 전환하며 운용할 수 있는 강력한 매매 프로그램입니다.</p>
+          </div>
         </div>
         <div class="card">
-          <div class="card-icon">🐋</div>
-          <h3>실시간 고래 수급</h3>
-          <p>현물·선물 체결 매집, 호가 대기벽, 미결제약정(OI) 변화를 실시간 그래프로 추적합니다.</p>
+          <img class="card-thumb" src="./feature_2.png" alt="자동·수동 매매 및 롱/숏 지원" loading="lazy" />
+          <div class="card-body">
+            <span class="card-num">02 · 자동 · 수동 HTS</span>
+            <h3>롱·숏 자동매매 + 간편 수동 주문</h3>
+            <p>진입(선물은 롱·숏 모두)과 청산을 자동으로 처리할 뿐 아니라, 원할 때 언제든 수동 진입과 수동 청산도 손쉽게 실행할 수 있는 편리한 HTS입니다.</p>
+          </div>
         </div>
         <div class="card">
-          <div class="card-icon">📈</div>
-          <h3>차트 직접 주문·정정</h3>
-          <p>진입·손절·익절·대기주문 선을 차트에서 한눈에 보고 마우스로 바로 이동할 수 있습니다.</p>
+          <img class="card-thumb" src="./feature_3.png" alt="상세 차트 및 AI 차트 해설" loading="lazy" />
+          <div class="card-body">
+            <span class="card-num">03 · 스마트 차트</span>
+            <h3>전 종목 통합 차트 &amp; AI 상세 해설</h3>
+            <p>차트 하나에서 시장의 모든 종목을 매매할 수 있으며, AI가 도와주는 차트 상세 해설과 진입·손절·익절 라인을 함께 확인해 시장 흐름에 빠르게 대응할 수 있습니다.</p>
+          </div>
         </div>
         <div class="card">
-          <div class="card-icon">🔄</div>
-          <h3>자금 이동 통합 지원</h3>
-          <p>업비트 ↔ 바이비트 · 개인지갑 이체와 Funding ↔ Unified 계좌 이동을 앱 안에서 처리합니다.</p>
+          <img class="card-thumb" src="./feature_4.png" alt="바이비트·바이낸스·하이퍼리퀴드 고래 추적" loading="lazy" />
+          <div class="card-body">
+            <span class="card-num">04 · 글로벌 고래 추적</span>
+            <h3>바이비트 · 바이낸스 · 하이퍼(HL) 수급 분석</h3>
+            <p>바이비트와 바이낸스 고래들의 체결 동향·보유량, 하이퍼리퀴드(HL) 큰손들의 매매 흐름과 보유 종목·규모까지 실시간으로 파악해 진입 전략에 반영합니다.</p>
+          </div>
+        </div>
+        <div class="card">
+          <img class="card-thumb" src="./feature_5.png" alt="거래소·개인지갑·은행 통합 자금 이동" loading="lazy" />
+          <div class="card-body">
+            <span class="card-num">05 · 자금 이동 비서</span>
+            <h3>업비트 · 바이비트 · 개인지갑 · 은행 연동</h3>
+            <p>웹 브라우저를 거치지 않고 업비트 ↔ 바이비트 자금 이동, 개인 지갑과의 USDT·코인 양방향 이체, 업비트 연결 통장 입·출금까지 한 프로그램 안에서 간편하게 처리합니다.</p>
+          </div>
+        </div>
+        <div class="card">
+          <img class="card-thumb" src="./feature_6.png" alt="AI 2차 검수 리스크 차단" loading="lazy" />
+          <div class="card-body">
+            <span class="card-num">06 · AI 2차 검수</span>
+            <h3>이중 검증으로 무리한 진입 사전 차단</h3>
+            <p>정밀한 차트 분석과 시장 흐름 파악에 더해 진입 직전 AI가 한 번 더 걸러주는 2차 검수를 거쳐 무리한 진입을 사전에 막고 손실 위험을 줄여줍니다.</p>
+          </div>
         </div>
       </div>
     </section>
