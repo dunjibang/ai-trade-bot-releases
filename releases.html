@@ -236,14 +236,18 @@
         host.innerHTML = versions.map(v => {
           const ver = String(v.version || "").trim();
           const isLatest = ver && ver === latest;
-          const rawUrl = String(v.download_url || "").trim();
+          const instUrl = String(v.installer_url || "").trim();
+          const zipUrl = String(v.download_url || "").trim();
+          const rawUrl = (instUrl && !instUrl.includes("YOUR_ORG") && instUrl.startsWith("https://"))
+            ? instUrl
+            : zipUrl;
           const hasRealUrl = rawUrl && !rawUrl.includes("YOUR_ORG") && rawUrl.startsWith("https://");
           const sizeTxt = Number(v.size_mb) > 0 ? ` · ${Number(v.size_mb).toFixed(1)} MB` : "";
           const logItems = Array.isArray(v.changelog) && v.changelog.length
             ? v.changelog.map(c => `<li>${escapeHtml(c)}</li>`).join("")
             : `<li>안정성 및 성능 개선</li>`;
           const dlHtml = hasRealUrl
-            ? `<a class="dl-btn" href="${escapeHtml(rawUrl)}" target="_blank" rel="noopener">⬇ v${escapeHtml(ver)} 다운로드</a>`
+            ? `<a class="dl-btn" href="${escapeHtml(rawUrl)}" target="_blank" rel="noopener">⬇ v${escapeHtml(ver)} 설치 파일 받기</a>`
             : `<span class="dl-pending">정식 설치 파일 업로드 준비 중</span>`;
           return `
             <article class="card">

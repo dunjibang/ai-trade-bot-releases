@@ -375,14 +375,21 @@
           dateEl.textContent = `배포일: ${entry.released_at}`;
         }
 
-        const rawUrl = String(entry.download_url || "").trim();
+        const instUrl = String(entry.installer_url || data.installer_url || "").trim();
+        const zipUrl = String(entry.download_url || "").trim();
+        const rawUrl = (instUrl && !instUrl.includes("YOUR_ORG") && instUrl.startsWith("https://"))
+          ? instUrl
+          : zipUrl;
         const safeUrl = rawUrl && !rawUrl.includes("YOUR_ORG") && rawUrl.startsWith("https://")
           ? rawUrl
           : RELEASES_PAGE;
         heroBtn.href = safeUrl;
-        cardBtn.href = safeUrl;
-        if (safeUrl === RELEASES_PAGE) { heroBtn.removeAttribute("target"); cardBtn.removeAttribute("target"); }
-        cardBtn.textContent = `⬇ ${verTxt} 다운로드`;
+        if (safeUrl === RELEASES_PAGE) {
+          heroBtn.removeAttribute("target");
+        }
+        cardBtn.href = RELEASES_PAGE;
+        cardBtn.removeAttribute("target");
+        cardBtn.textContent = `⬇ ${verTxt} 받기`;
 
         if (Array.isArray(entry.changelog) && entry.changelog.length) {
           logEl.innerHTML = "";
