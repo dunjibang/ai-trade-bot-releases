@@ -1,8 +1,23 @@
 {
-  "latest": "1.0.0",
+  "latest": "1.0.1",
   "min_required": "1.0.0",
   "notice": "업데이트 전 실행 중인 봇을 일시정지하거나 포지션 상태를 확인하세요.",
   "versions": [
+    {
+      "version": "1.0.1",
+      "released_at": "2026-12-20",
+      "installer_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.1/AITradeBot-Setup-1.0.1.exe",
+      "download_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.1/AITradeBot-1.0.1.zip",
+      "sha256": "8d2a3d51a708d8b8dfd99f1b275ee02c7f5ae8123f1f752dba9d2b5072d44533",
+      "size_mb": 39.35,
+      "rollback_allowed": true,
+      "changelog": [
+        "초기 실행 기본값을 현물 · 모의투자 · 알림 전용으로 설정",
+        "API 설정 창에 텔레그램(Bot Token, Chat ID) 입력란과 설정 도움말 추가",
+        "텔레그램 연결 하기 연동 추가",
+        "텔레그램 미 연결 시 실행 로그 창의 텔레그램 알림을 밝은 하늘색으로 표시하고 미설정 안내 문구 개선"
+      ]
+    },
     {
       "version": "1.0.0",
       "released_at": "2026-12-19",
