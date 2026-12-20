@@ -240,6 +240,175 @@
       border-color: var(--gold);
       color: var(--gold);
     }
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0 18px;
+    }
+    .toolbar-row .filters { margin: 0; }
+    .write-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .user-chip {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .user-chip.show { display: inline-flex; }
+    .logout-link {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+    .logout-link:hover { color: #f87171; }
+    .write-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--gold);
+      border: 1px solid var(--gold);
+      color: #111827;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .write-btn:hover { background: var(--gold-hover); transform: translateY(-1px); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: linear-gradient(160deg, #1b2430 0%, #111822 100%);
+      border: 1px solid rgba(247, 166, 0, 0.45);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-head h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 20px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px 6px;
+    }
+    .modal-close:hover { color: var(--text); }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      background: #0d131b;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--gold);
+    }
+    .field textarea { min-height: 120px; resize: vertical; }
+    .star-picker {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .star-btn {
+      background: #0d131b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: #475569;
+      font-size: 18px;
+      width: 38px;
+      height: 36px;
+      cursor: pointer;
+      transition: border-color 0.12s ease, color 0.12s ease;
+    }
+    .star-btn.on {
+      color: var(--gold);
+      border-color: rgba(247, 166, 0, 0.6);
+      background: rgba(247, 166, 0, 0.1);
+    }
+    .modal-msg {
+      font-size: 12.5px;
+      min-height: 18px;
+      margin: 8px 0 12px;
+      color: #f87171;
+    }
+    .modal-msg.ok { color: #4ade80; }
+    .modal-msg.info { color: var(--gold); }
+    .modal-submit {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: var(--gold);
+      border: 1px solid var(--gold);
+      color: #111827;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .modal-submit:hover { background: var(--gold-hover); }
+    .modal-submit:disabled { opacity: 0.6; cursor: wait; }
+    .modal-hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -270,11 +439,20 @@
       </div>
     </div>
 
-    <div class="filters" id="filters">
-      <button class="chip active" data-cat="">전체</button>
-      <button class="chip" data-cat="review">후기</button>
-      <button class="chip" data-cat="bug">개선사항</button>
-      <button class="chip" data-cat="feature">추가 기능 요청</button>
+    <div class="toolbar-row">
+      <div class="filters" id="filters">
+        <button class="chip active" data-cat="">전체</button>
+        <button class="chip" data-cat="review">후기</button>
+        <button class="chip" data-cat="bug">개선사항</button>
+        <button class="chip" data-cat="feature">추가 기능 요청</button>
+      </div>
+      <div class="write-actions">
+        <span class="user-chip" id="user-chip">
+          <strong id="user-nick">회원</strong>
+          <button type="button" class="logout-link" id="btn-logout">로그아웃</button>
+        </span>
+        <button type="button" class="write-btn" id="btn-open-write">✎ 글쓰기</button>
+      </div>
     </div>
 
     <div class="list" id="list">
@@ -403,6 +581,278 @@
     });
 
     loadReviews();
+  </script>
+  <div class="modal-backdrop" id="auth-write-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-title">로그인 후 글쓰기</h2>
+        <button type="button" class="modal-close" id="btn-close-modal" aria-label="닫기">×</button>
+      </div>
+
+      <!-- 로그인 패널 -->
+      <form id="login-form">
+        <div class="field">
+          <label for="login-email">가입 이메일</label>
+          <input id="login-email" type="email" required placeholder="AI Trade Bot 계정 이메일" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="login-pw">비밀번호</label>
+          <input id="login-pw" type="password" required placeholder="비밀번호 입력" autocomplete="current-password" />
+        </div>
+        <div class="modal-msg" id="login-msg"></div>
+        <button type="submit" class="modal-submit" id="btn-login-submit">로그인</button>
+        <div class="modal-hint">프로그램에서 가입한 AI Trade Bot 계정으로 로그인합니다.</div>
+      </form>
+
+      <!-- 글쓰기 패널 -->
+      <form id="write-form" style="display:none;">
+        <div class="field">
+          <label for="post-cat">분류</label>
+          <select id="post-cat">
+            <option value="review">후기</option>
+            <option value="bug">개선사항</option>
+            <option value="feature">추가 기능 요청</option>
+          </select>
+        </div>
+        <div class="field" id="rating-field">
+          <label>별점</label>
+          <div class="star-picker" id="star-picker">
+            <button type="button" class="star-btn on" data-val="1">★</button>
+            <button type="button" class="star-btn on" data-val="2">★</button>
+            <button type="button" class="star-btn on" data-val="3">★</button>
+            <button type="button" class="star-btn on" data-val="4">★</button>
+            <button type="button" class="star-btn on" data-val="5">★</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="post-title">제목</label>
+          <input id="post-title" type="text" required maxlength="100" placeholder="제목을 입력해 주세요" />
+        </div>
+        <div class="field">
+          <label for="post-content">내용</label>
+          <textarea id="post-content" required maxlength="2000" placeholder="사용 후기, 불편한 점, 원하는 기능을 편하게 남겨 주세요."></textarea>
+        </div>
+        <div class="modal-msg" id="write-msg"></div>
+        <button type="submit" class="modal-submit" id="btn-write-submit">등록하기</button>
+        <div class="modal-hint">API 키·비밀번호 등 민감 정보는 작성하지 마세요.</div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SESSION_KEY = "aitradebot_web_review_session";
+      const backdrop = document.getElementById("auth-write-backdrop");
+      const btnOpen = document.getElementById("btn-open-write");
+      const btnClose = document.getElementById("btn-close-modal");
+      const btnLogout = document.getElementById("btn-logout");
+      const userChip = document.getElementById("user-chip");
+      const userNick = document.getElementById("user-nick");
+      const modalTitle = document.getElementById("modal-title");
+
+      const loginForm = document.getElementById("login-form");
+      const loginMsg = document.getElementById("login-msg");
+      const btnLoginSubmit = document.getElementById("btn-login-submit");
+
+      const writeForm = document.getElementById("write-form");
+      const writeMsg = document.getElementById("write-msg");
+      const btnWriteSubmit = document.getElementById("btn-write-submit");
+      const postCat = document.getElementById("post-cat");
+      const ratingField = document.getElementById("rating-field");
+      const starPicker = document.getElementById("star-picker");
+
+      let selectedRating = 5;
+      let latestVer = "web";
+
+      fetch("./versions.json?t=" + Date.now(), { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+        .then(d => { if (d && d.latest_version) latestVer = String(d.latest_version); })
+        .catch(() => {});
+
+      function getSession() {
+        try {
+          const raw = sessionStorage.getItem(SESSION_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_e) { return null; }
+      }
+
+      function setSession(s) {
+        try {
+          if (s) sessionStorage.setItem(SESSION_KEY, JSON.stringify(s));
+          else sessionStorage.removeItem(SESSION_KEY);
+        } catch (_e) {}
+        syncAuthUI();
+      }
+
+      function syncAuthUI() {
+        const s = getSession();
+        if (s && s.access_token && s.user_id) {
+          userNick.textContent = s.nickname || "회원";
+          userChip.classList.add("show");
+          loginForm.style.display = "none";
+          writeForm.style.display = "block";
+          modalTitle.textContent = "후기 · 의견 작성";
+        } else {
+          userChip.classList.remove("show");
+          loginForm.style.display = "block";
+          writeForm.style.display = "none";
+          modalTitle.textContent = "로그인 후 글쓰기";
+        }
+      }
+
+      function syncStars() {
+        starPicker.querySelectorAll(".star-btn").forEach(btn => {
+          const v = Number(btn.dataset.val || 0);
+          btn.classList.toggle("on", v <= selectedRating);
+        });
+      }
+
+      function openModal() {
+        loginMsg.textContent = "";
+        loginMsg.className = "modal-msg";
+        writeMsg.textContent = "";
+        writeMsg.className = "modal-msg";
+        syncAuthUI();
+        backdrop.classList.add("open");
+      }
+
+      function closeModal() {
+        backdrop.classList.remove("open");
+      }
+
+      btnOpen.addEventListener("click", openModal);
+      btnClose.addEventListener("click", closeModal);
+      backdrop.addEventListener("click", (ev) => {
+        if (ev.target === backdrop) closeModal();
+      });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && backdrop.classList.contains("open")) closeModal();
+      });
+
+      btnLogout.addEventListener("click", () => {
+        setSession(null);
+      });
+
+      postCat.addEventListener("change", () => {
+        ratingField.style.display = (postCat.value === "review") ? "block" : "none";
+      });
+
+      starPicker.addEventListener("click", (ev) => {
+        const btn = ev.target.closest(".star-btn");
+        if (!btn) return;
+        selectedRating = Number(btn.dataset.val || 5);
+        syncStars();
+      });
+
+      loginForm.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-pw").value;
+        if (!email || !password) return;
+        btnLoginSubmit.disabled = true;
+        loginMsg.textContent = "로그인 확인 중...";
+        loginMsg.className = "modal-msg info";
+        try {
+          const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+            method: "POST",
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ email, password }),
+          });
+          const body = await res.json().catch(() => ({}));
+          if (!res.ok || !body.access_token || !body.user?.id) {
+            throw new Error(body.error_description || body.msg || "이메일 또는 비밀번호를 확인해 주세요.");
+          }
+          let nickname = (body.user.user_metadata && body.user.user_metadata.nickname) || "";
+          try {
+            const pr = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(body.user.id)}&select=nickname`, {
+              headers: {
+                "apikey": SUPABASE_KEY,
+                "Authorization": `Bearer ${body.access_token}`,
+              },
+            });
+            if (pr.ok) {
+              const pRows = await pr.json();
+              if (Array.isArray(pRows) && pRows[0]?.nickname) nickname = pRows[0].nickname;
+            }
+          } catch (_e) {}
+
+          setSession({
+            access_token: body.access_token,
+            user_id: body.user.id,
+            nickname: nickname || "회원",
+          });
+          document.getElementById("login-pw").value = "";
+          loginMsg.textContent = "";
+        } catch (err) {
+          loginMsg.textContent = err.message || "로그인에 실패했습니다.";
+          loginMsg.className = "modal-msg";
+        } finally {
+          btnLoginSubmit.disabled = false;
+        }
+      });
+
+      writeForm.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const s = getSession();
+        if (!s || !s.access_token || !s.user_id) {
+          setSession(null);
+          return;
+        }
+        const category = postCat.value;
+        const title = document.getElementById("post-title").value.trim();
+        const content = document.getElementById("post-content").value.trim();
+        if (!title || !content) return;
+
+        btnWriteSubmit.disabled = true;
+        writeMsg.textContent = "등록 중...";
+        writeMsg.className = "modal-msg info";
+        try {
+          const payload = {
+            user_id: s.user_id,
+            category,
+            rating: category === "review" ? selectedRating : null,
+            title,
+            content,
+            app_version: latestVer,
+            is_public: true,
+          };
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/feedback`, {
+            method: "POST",
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Authorization": `Bearer ${s.access_token}`,
+              "Content-Type": "application/json",
+              "Prefer": "return=minimal",
+            },
+            body: JSON.stringify(payload),
+          });
+          if (res.status === 401) {
+            setSession(null);
+            throw new Error("로그인 세션이 만료되었습니다. 다시 로그인해 주세요.");
+          }
+          if (!res.ok) {
+            const errBody = await res.json().catch(() => ({}));
+            throw new Error(errBody.message || `등록 실패 (HTTP ${res.status})`);
+          }
+          document.getElementById("post-title").value = "";
+          document.getElementById("post-content").value = "";
+          selectedRating = 5;
+          syncStars();
+          closeModal();
+          loadReviews();
+        } catch (err) {
+          writeMsg.textContent = err.message || "등록에 실패했습니다.";
+          writeMsg.className = "modal-msg";
+        } finally {
+          btnWriteSubmit.disabled = false;
+        }
+      });
+
+      syncAuthUI();
+    })();
   </script>
 </body>
 </html>
