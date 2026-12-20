@@ -508,6 +508,30 @@
     }
     .auth-otp-btn:hover { background: #4ade80; }
     .auth-otp-btn:disabled { opacity: 0.6; cursor: wait; }
+    .nav-beta-link {
+      color: #f7a600 !important;
+      font-weight: 700;
+      padding: 4px 10px;
+      border: 1px solid rgba(247, 166, 0, 0.45);
+      border-radius: 999px;
+      background: rgba(247, 166, 0, 0.1);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-beta-link:hover {
+      background: rgba(247, 166, 0, 0.22);
+      border-color: rgba(247, 166, 0, 0.8);
+      color: #ffd066 !important;
+    }
+    .btn-beta {
+      background: rgba(247, 166, 0, 0.12);
+      border: 1px solid rgba(247, 166, 0, 0.55);
+      color: #ffca52;
+    }
+    .btn-beta:hover {
+      background: rgba(247, 166, 0, 0.24);
+      border-color: #f7a600;
+      color: #fff3d1;
+    }
   </style>
 </head>
 <body>
@@ -518,6 +542,7 @@
         <a href="#features">주요 기능</a>
         <a href="#download">다운로드</a>
         <a href="./reviews.html">전체 후기</a>
+        <a href="./beta.html" class="nav-beta-link">베타 테스터</a>
         <span class="nav-user-chip" id="nav-user-chip">
           <strong id="nav-user-nick">회원</strong>
           <button type="button" class="nav-logout-btn" id="nav-btn-logout">로그아웃</button>
@@ -543,6 +568,9 @@
         </a>
         <a class="btn btn-secondary" href="./reviews.html">
           💬 사용자 후기 보기
+        </a>
+        <a class="btn btn-beta" href="./beta.html">
+          🚀 무료 베타 테스터
         </a>
       </div>
       <div class="meta-note" id="hero-meta">Windows 10 / 11 (64-bit) · 자동 업데이트 지원</div>
@@ -643,6 +671,7 @@
   <footer class="wrap">
     <div>© AI Trade Bot. All rights reserved.</div>
     <div style="display:flex; gap:16px;">
+      <a href="./beta.html">베타 테스터 모집</a>
       <a href="./reviews.html">전체 후기</a>
       <a href="./releases.html">릴리스 내역</a>
     </div>
