@@ -286,6 +286,101 @@
       gap: 10px;
     }
     footer a:hover { color: var(--gold); }
+    .beta-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 999;
+    }
+    .beta-backdrop.open { display: flex; }
+    .beta-modal {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(160deg, #1b2430 0%, #111822 100%);
+      border: 1px solid rgba(247, 166, 0, 0.55);
+      border-radius: 16px;
+      padding: 24px 24px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      color: #f1f5f9;
+    }
+    .beta-modal-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(247, 166, 0, 0.16);
+      border: 1px solid rgba(247, 166, 0, 0.45);
+      color: #f7a600;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .beta-modal h2 {
+      margin: 0 0 8px;
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .beta-modal p {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+    .beta-modal ul {
+      margin: 0 0 18px;
+      padding-left: 18px;
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.65;
+    }
+    .beta-modal-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .beta-modal-btns a,
+    .beta-modal-btns button {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .beta-btn-go {
+      background: #f7a600;
+      color: #111827;
+      border: 1px solid #f7a600;
+    }
+    .beta-btn-go:hover { background: #ffb726; }
+    .beta-btn-close {
+      background: #1f2937;
+      color: #e5e7eb;
+      border: 1px solid #334155;
+    }
+    .beta-btn-close:hover { border-color: #64748b; }
+    .beta-modal-foot {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(51, 65, 85, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .beta-modal-foot label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -589,6 +684,62 @@
       });
 
       rafId = requestAnimationFrame(draw);
+    })();
+  </script>
+  <div class="beta-backdrop" id="beta-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="beta-modal-title">
+    <div class="beta-modal">
+      <div class="beta-modal-badge">FREE BETA · 공지</div>
+      <h2 id="beta-modal-title">무료 베타 테스터를 모집합니다</h2>
+      <p>
+        바이비트(Bybit) <strong>모의투자(Demo)</strong>로 비용 부담 없이 전 기능을 체험하고,
+        솔직한 후기와 개선 의견을 들려주실 초기 테스터분을 찾습니다.
+      </p>
+      <ul>
+        <li>FREE 등급 모의투자 <strong>전 기능 무료 이용</strong></li>
+        <li>API 키는 외부 전송 없이 <strong>본인 PC에만 안전하게 저장</strong></li>
+        <li>피드백 · 버그 제보 시 <strong>자동 업데이트</strong>로 빠른 반영</li>
+      </ul>
+      <div class="beta-modal-btns">
+        <a class="beta-btn-go" href="./beta.html">자세히 보기</a>
+        <button type="button" class="beta-btn-close" id="beta-modal-close">닫기</button>
+      </div>
+      <div class="beta-modal-foot">
+        <label><input type="checkbox" id="beta-hide-today" /> 오늘 하루 보지 않기</label>
+        <span>모의투자 권장</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const KEY = "aitradebot_beta_popup_hide_until";
+      const backdrop = document.getElementById("beta-modal-backdrop");
+      const btnClose = document.getElementById("beta-modal-close");
+      const chkHide = document.getElementById("beta-hide-today");
+      if (!backdrop) return;
+
+      try {
+        const until = Number(localStorage.getItem(KEY) || "0");
+        if (until > Date.now()) return;
+      } catch (_e) {}
+
+      function closeModal() {
+        if (chkHide && chkHide.checked) {
+          try {
+            localStorage.setItem(KEY, String(Date.now() + 24 * 60 * 60 * 1000));
+          } catch (_e) {}
+        }
+        backdrop.classList.remove("open");
+      }
+
+      backdrop.classList.add("open");
+      if (btnClose) btnClose.addEventListener("click", closeModal);
+      backdrop.addEventListener("click", function (ev) {
+        if (ev.target === backdrop) closeModal();
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && backdrop.classList.contains("open")) closeModal();
+      });
     })();
   </script>
 </body>
