@@ -442,6 +442,72 @@
       color: #f87171;
     }
     .auth-msg.info { color: #f7a600; }
+    .auth-tabs {
+      display: flex;
+      gap: 6px;
+      background: #0d131b;
+      border: 1px solid #263140;
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+    .auth-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .auth-tab.active {
+      background: #f7a600;
+      color: #111827;
+    }
+    .auth-msg.ok { color: #4ade80; }
+    .auth-otp-box {
+      display: none;
+      background: rgba(247, 166, 0, 0.08);
+      border: 1px solid rgba(247, 166, 0, 0.35);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .auth-otp-box.show { display: block; }
+    .auth-otp-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .auth-otp-row input {
+      flex: 1;
+      background: #0d131b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 9px 10px;
+      color: #f1f5f9;
+      font-size: 14px;
+      letter-spacing: 2px;
+      text-align: center;
+      outline: none;
+    }
+    .auth-otp-row input:focus { border-color: #f7a600; }
+    .auth-otp-btn {
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: #22c55e;
+      border: 1px solid #22c55e;
+      color: #0b1016;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .auth-otp-btn:hover { background: #4ade80; }
+    .auth-otp-btn:disabled { opacity: 0.6; cursor: wait; }
   </style>
 </head>
 <body>
@@ -809,10 +875,17 @@
     })();
   </script>
   <div class="beta-backdrop" id="auth-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
-    <div class="beta-modal" style="max-width:400px;">
-      <div class="beta-modal-badge">ACCOUNT · 회원 로그인</div>
-      <h2 id="auth-modal-title">AI Trade Bot 로그인</h2>
-      <p style="margin-bottom:14px;">프로그램에서 가입한 이메일·비밀번호로 로그인하시면 후기·글쓰기 페이지까지 자동으로 연동됩니다.</p>
+    <div class="beta-modal" style="max-width:420px;">
+      <div class="beta-modal-badge">ACCOUNT · 회원 로그인 / 가입</div>
+      <h2 id="auth-modal-title">AI Trade Bot 계정</h2>
+      <p style="margin-bottom:12px;">하나의 계정으로 홈페이지 후기·글쓰기와 Windows 프로그램을 함께 이용하실 수 있습니다.</p>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" id="tab-login" role="tab">로그인</button>
+        <button type="button" class="auth-tab" id="tab-signup" role="tab">회원가입</button>
+      </div>
+
+      <!-- 로그인 -->
       <form id="index-login-form">
         <div class="auth-field">
           <label for="idx-email">가입 이메일</label>
@@ -826,6 +899,37 @@
         <div class="beta-modal-btns">
           <button type="submit" class="beta-btn-go" id="idx-login-submit">로그인</button>
           <button type="button" class="beta-btn-close" id="idx-auth-close">닫기</button>
+        </div>
+      </form>
+
+      <!-- 회원가입 -->
+      <form id="index-signup-form" style="display:none;">
+        <div class="auth-field">
+          <label for="su-email">이메일</label>
+          <input id="su-email" type="email" required placeholder="인증받을 이메일 주소" autocomplete="email" />
+        </div>
+        <div class="auth-field">
+          <label for="su-pw">비밀번호 (6자 이상)</label>
+          <input id="su-pw" type="password" required minlength="6" placeholder="6자 이상 입력" autocomplete="new-password" />
+        </div>
+        <div class="auth-field">
+          <label for="su-nick">닉네임</label>
+          <input id="su-nick" type="text" required maxlength="20" placeholder="후기·프로그램에 표시될 이름" />
+        </div>
+        <div class="auth-msg" id="su-msg"></div>
+        <div class="beta-modal-btns">
+          <button type="submit" class="beta-btn-go" id="su-submit">인증번호 받기 · 가입</button>
+          <button type="button" class="beta-btn-close" id="su-close">닫기</button>
+        </div>
+
+        <div class="auth-otp-box" id="su-otp-box">
+          <div style="font-size:12.5px;color:#fde68a;font-weight:700;margin-bottom:8px;">
+            메일로 전송된 6자리 인증번호를 입력해 주세요. (스팸함 확인)
+          </div>
+          <div class="auth-otp-row">
+            <input id="su-otp" type="text" inputmode="numeric" maxlength="8" placeholder="6자리 숫자" />
+            <button type="button" class="auth-otp-btn" id="su-otp-verify">인증 확인</button>
+          </div>
         </div>
       </form>
     </div>
@@ -843,10 +947,24 @@
       const userNick = document.getElementById("nav-user-nick");
 
       const backdrop = document.getElementById("auth-modal-backdrop");
+      const tabLogin = document.getElementById("tab-login");
+      const tabSignup = document.getElementById("tab-signup");
+
+      const loginForm = document.getElementById("index-login-form");
+      const loginMsg = document.getElementById("idx-auth-msg");
+      const btnLoginSubmit = document.getElementById("idx-login-submit");
       const btnClose = document.getElementById("idx-auth-close");
-      const form = document.getElementById("index-login-form");
-      const msg = document.getElementById("idx-auth-msg");
-      const btnSubmit = document.getElementById("idx-login-submit");
+
+      const suForm = document.getElementById("index-signup-form");
+      const suMsg = document.getElementById("su-msg");
+      const suSubmit = document.getElementById("su-submit");
+      const suClose = document.getElementById("su-close");
+      const suOtpBox = document.getElementById("su-otp-box");
+      const suOtpInput = document.getElementById("su-otp");
+      const suOtpVerify = document.getElementById("su-otp-verify");
+
+      let pendingEmail = "";
+      let pendingNick = "";
 
       function getSession() {
         try {
@@ -875,9 +993,22 @@
         }
       }
 
-      function openAuth() {
-        msg.textContent = "";
-        msg.className = "auth-msg";
+      function switchTab(mode) {
+        const isLogin = mode === "login";
+        tabLogin.classList.toggle("active", isLogin);
+        tabSignup.classList.toggle("active", !isLogin);
+        loginForm.style.display = isLogin ? "block" : "none";
+        suForm.style.display = isLogin ? "none" : "block";
+        loginMsg.textContent = "";
+        loginMsg.className = "auth-msg";
+        suMsg.textContent = "";
+        suMsg.className = "auth-msg";
+      }
+
+      function openAuth(mode = "login") {
+        switchTab(mode);
+        suOtpBox.classList.remove("show");
+        suOtpInput.value = "";
         backdrop.classList.add("open");
       }
 
@@ -885,8 +1016,44 @@
         backdrop.classList.remove("open");
       }
 
-      if (btnLogin) btnLogin.addEventListener("click", openAuth);
+      async function fetchNickname(userId, accessToken, fallback) {
+        try {
+          const pr = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=nickname`, {
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Authorization": `Bearer ${accessToken}`,
+            },
+          });
+          if (pr.ok) {
+            const pRows = await pr.json();
+            if (Array.isArray(pRows) && pRows[0]?.nickname) return pRows[0].nickname;
+          }
+        } catch (_e) {}
+        return fallback || "회원";
+      }
+
+      async function checkEmailExists(email) {
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/check_email_exists`, {
+            method: "POST",
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ p_email: email }),
+          });
+          if (!res.ok) return null;
+          const val = await res.json();
+          if (typeof val === "boolean") return val;
+          return null;
+        } catch (_e) { return null; }
+      }
+
+      if (tabLogin) tabLogin.addEventListener("click", () => switchTab("login"));
+      if (tabSignup) tabSignup.addEventListener("click", () => switchTab("signup"));
+      if (btnLogin) btnLogin.addEventListener("click", () => openAuth("login"));
       if (btnClose) btnClose.addEventListener("click", closeAuth);
+      if (suClose) suClose.addEventListener("click", closeAuth);
       if (btnLogout) btnLogout.addEventListener("click", () => setSession(null));
       if (backdrop) {
         backdrop.addEventListener("click", (ev) => {
@@ -897,15 +1064,16 @@
         if (ev.key === "Escape" && backdrop && backdrop.classList.contains("open")) closeAuth();
       });
 
-      if (form) {
-        form.addEventListener("submit", async (ev) => {
+      // 로그인 처리
+      if (loginForm) {
+        loginForm.addEventListener("submit", async (ev) => {
           ev.preventDefault();
           const email = document.getElementById("idx-email").value.trim();
           const password = document.getElementById("idx-pw").value;
           if (!email || !password) return;
-          btnSubmit.disabled = true;
-          msg.textContent = "로그인 확인 중...";
-          msg.className = "auth-msg info";
+          btnLoginSubmit.disabled = true;
+          loginMsg.textContent = "로그인 확인 중...";
+          loginMsg.className = "auth-msg info";
           try {
             const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
               method: "POST",
@@ -919,32 +1087,128 @@
             if (!res.ok || !body.access_token || !body.user?.id) {
               throw new Error(body.error_description || body.msg || "이메일 또는 비밀번호를 확인해 주세요.");
             }
-            let nickname = (body.user.user_metadata && body.user.user_metadata.nickname) || "";
-            try {
-              const pr = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(body.user.id)}&select=nickname`, {
-                headers: {
-                  "apikey": SUPABASE_KEY,
-                  "Authorization": `Bearer ${body.access_token}`,
-                },
-              });
-              if (pr.ok) {
-                const pRows = await pr.json();
-                if (Array.isArray(pRows) && pRows[0]?.nickname) nickname = pRows[0].nickname;
-              }
-            } catch (_e) {}
-
+            const metaNick = (body.user.user_metadata && body.user.user_metadata.nickname) || "";
+            const nickname = await fetchNickname(body.user.id, body.access_token, metaNick);
             setSession({
               access_token: body.access_token,
               user_id: body.user.id,
-              nickname: nickname || "회원",
+              nickname,
             });
             document.getElementById("idx-pw").value = "";
             closeAuth();
           } catch (err) {
-            msg.textContent = err.message || "로그인에 실패했습니다.";
-            msg.className = "auth-msg";
+            loginMsg.textContent = err.message || "로그인에 실패했습니다.";
+            loginMsg.className = "auth-msg";
           } finally {
-            btnSubmit.disabled = false;
+            btnLoginSubmit.disabled = false;
+          }
+        });
+      }
+
+      // 회원가입 요청 (중복 이메일 선확인 → OTP 발송)
+      if (suForm) {
+        suForm.addEventListener("submit", async (ev) => {
+          ev.preventDefault();
+          const email = document.getElementById("su-email").value.trim();
+          const password = document.getElementById("su-pw").value;
+          const nickname = document.getElementById("su-nick").value.trim();
+          if (!email || password.length < 6 || !nickname) {
+            suMsg.textContent = "이메일, 6자 이상 비밀번호, 닉네임을 모두 입력해 주세요.";
+            suMsg.className = "auth-msg";
+            return;
+          }
+          suSubmit.disabled = true;
+          suOtpBox.classList.remove("show");
+          suMsg.textContent = "가입 가능 여부 확인 중...";
+          suMsg.className = "auth-msg info";
+          try {
+            const exists = await checkEmailExists(email);
+            if (exists === true) {
+              suMsg.textContent = "이미 가입된 회원입니다. [로그인] 탭에서 로그인해 주세요.";
+              suMsg.className = "auth-msg";
+              return;
+            }
+            suMsg.textContent = "회원가입 인증 메일 발송 중...";
+            const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+              method: "POST",
+              headers: {
+                "apikey": SUPABASE_KEY,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ email, password, data: { nickname } }),
+            });
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              throw new Error(body.msg || body.error_description || "회원가입 요청에 실패했습니다.");
+            }
+            pendingEmail = email;
+            pendingNick = nickname;
+            suOtpBox.classList.add("show");
+            suOtpInput.value = "";
+            suOtpInput.focus();
+            suMsg.textContent = "✅ 인증번호가 발송되었습니다. 아래에 6자리 숫자를 입력해 주세요.";
+            suMsg.className = "auth-msg ok";
+          } catch (err) {
+            suMsg.textContent = err.message || "회원가입에 실패했습니다.";
+            suMsg.className = "auth-msg";
+          } finally {
+            suSubmit.disabled = false;
+          }
+        });
+      }
+
+      // 6자리 이메일 인증 확인
+      if (suOtpVerify) {
+        suOtpVerify.addEventListener("click", async () => {
+          const token = String(suOtpInput.value || "").replace(/\D/g, "");
+          const email = pendingEmail || document.getElementById("su-email").value.trim();
+          if (!email || token.length < 6) {
+            suMsg.textContent = "메일로 받은 6자리 인증번호를 입력해 주세요.";
+            suMsg.className = "auth-msg";
+            return;
+          }
+          suOtpVerify.disabled = true;
+          suMsg.textContent = "인증번호 확인 중...";
+          suMsg.className = "auth-msg info";
+          try {
+            const res = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
+              method: "POST",
+              headers: {
+                "apikey": SUPABASE_KEY,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ type: "signup", email, token }),
+            });
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              const raw = String(body.msg || body.error_description || "").toLowerCase();
+              if (raw.includes("expired") || raw.includes("invalid") || raw.includes("token")) {
+                throw new Error("인증번호가 잘못되었거나 만료되었습니다.");
+              }
+              throw new Error(body.msg || body.error_description || "인증에 실패했습니다.");
+            }
+            if (body.access_token && body.user?.id) {
+              const nickname = await fetchNickname(body.user.id, body.access_token, pendingNick);
+              setSession({
+                access_token: body.access_token,
+                user_id: body.user.id,
+                nickname,
+              });
+              suOtpBox.classList.remove("show");
+              document.getElementById("su-pw").value = "";
+              closeAuth();
+            } else {
+              switchTab("login");
+              document.getElementById("idx-email").value = email;
+              loginMsg.textContent = "✅ 회원가입 인증이 완료되었습니다. 로그인해 주세요.";
+              loginMsg.className = "auth-msg ok";
+            }
+          } catch (err) {
+            suOtpInput.value = "";
+            suMsg.textContent = err.message || "인증 확인에 실패했습니다.";
+            suMsg.className = "auth-msg";
+          } finally {
+            suOtpVerify.disabled = false;
           }
         });
       }
