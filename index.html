@@ -381,16 +381,82 @@
       gap: 6px;
       cursor: pointer;
     }
+    .nav-auth-btn {
+      background: #1a2330;
+      border: 1px solid #334155;
+      color: #f1f5f9;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .nav-auth-btn:hover { border-color: #f7a600; color: #f7a600; }
+    .nav-user-chip {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: #151c26;
+      border: 1px solid #2b384a;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+    }
+    .nav-user-chip.show { display: inline-flex; }
+    .nav-logout-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+    .nav-logout-btn:hover { color: #f87171; }
+    .auth-field { margin-bottom: 12px; }
+    .auth-field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .auth-field input {
+      width: 100%;
+      background: #0d131b;
+      border: 1px solid #263140;
+      border-radius: 9px;
+      padding: 10px 12px;
+      color: #f1f5f9;
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .auth-field input:focus { border-color: #f7a600; }
+    .auth-msg {
+      min-height: 18px;
+      font-size: 12.5px;
+      margin: 6px 0 12px;
+      color: #f87171;
+    }
+    .auth-msg.info { color: #f7a600; }
   </style>
 </head>
 <body>
   <header>
     <div class="wrap nav">
       <a class="logo" href="./"><img src="./logo.png" alt="AI Trade Bot" width="26" height="26" style="display:block;border-radius:5px;" />AI Trade Bot</a>
-      <nav class="nav-links">
+      <nav class="nav-links" style="display:flex;align-items:center;gap:14px;">
         <a href="#features">주요 기능</a>
         <a href="#download">다운로드</a>
         <a href="./reviews.html">전체 후기</a>
+        <span class="nav-user-chip" id="nav-user-chip">
+          <strong id="nav-user-nick">회원</strong>
+          <button type="button" class="nav-logout-btn" id="nav-btn-logout">로그아웃</button>
+        </span>
+        <button type="button" class="nav-auth-btn" id="nav-btn-login">로그인</button>
       </nav>
     </div>
   </header>
@@ -740,6 +806,150 @@
       document.addEventListener("keydown", function (ev) {
         if (ev.key === "Escape" && backdrop.classList.contains("open")) closeModal();
       });
+    })();
+  </script>
+  <div class="beta-backdrop" id="auth-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="beta-modal" style="max-width:400px;">
+      <div class="beta-modal-badge">ACCOUNT · 회원 로그인</div>
+      <h2 id="auth-modal-title">AI Trade Bot 로그인</h2>
+      <p style="margin-bottom:14px;">프로그램에서 가입한 이메일·비밀번호로 로그인하시면 후기·글쓰기 페이지까지 자동으로 연동됩니다.</p>
+      <form id="index-login-form">
+        <div class="auth-field">
+          <label for="idx-email">가입 이메일</label>
+          <input id="idx-email" type="email" required placeholder="이메일 주소 입력" autocomplete="email" />
+        </div>
+        <div class="auth-field">
+          <label for="idx-pw">비밀번호</label>
+          <input id="idx-pw" type="password" required placeholder="비밀번호 입력" autocomplete="current-password" />
+        </div>
+        <div class="auth-msg" id="idx-auth-msg"></div>
+        <div class="beta-modal-btns">
+          <button type="submit" class="beta-btn-go" id="idx-login-submit">로그인</button>
+          <button type="button" class="beta-btn-close" id="idx-auth-close">닫기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SUPABASE_URL = "https://bclefyukusfssatjbkdl.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_TFyCdwsdIi8ETnmCJIL6gw_M9-izLu-";
+      const SESSION_KEY = "aitradebot_web_session";
+
+      const btnLogin = document.getElementById("nav-btn-login");
+      const btnLogout = document.getElementById("nav-btn-logout");
+      const userChip = document.getElementById("nav-user-chip");
+      const userNick = document.getElementById("nav-user-nick");
+
+      const backdrop = document.getElementById("auth-modal-backdrop");
+      const btnClose = document.getElementById("idx-auth-close");
+      const form = document.getElementById("index-login-form");
+      const msg = document.getElementById("idx-auth-msg");
+      const btnSubmit = document.getElementById("idx-login-submit");
+
+      function getSession() {
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_e) { return null; }
+      }
+
+      function setSession(s) {
+        try {
+          if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+          else localStorage.removeItem(SESSION_KEY);
+        } catch (_e) {}
+        syncUI();
+      }
+
+      function syncUI() {
+        const s = getSession();
+        if (s && s.access_token && s.user_id) {
+          userNick.textContent = s.nickname || "회원";
+          userChip.classList.add("show");
+          btnLogin.style.display = "none";
+        } else {
+          userChip.classList.remove("show");
+          btnLogin.style.display = "inline-block";
+        }
+      }
+
+      function openAuth() {
+        msg.textContent = "";
+        msg.className = "auth-msg";
+        backdrop.classList.add("open");
+      }
+
+      function closeAuth() {
+        backdrop.classList.remove("open");
+      }
+
+      if (btnLogin) btnLogin.addEventListener("click", openAuth);
+      if (btnClose) btnClose.addEventListener("click", closeAuth);
+      if (btnLogout) btnLogout.addEventListener("click", () => setSession(null));
+      if (backdrop) {
+        backdrop.addEventListener("click", (ev) => {
+          if (ev.target === backdrop) closeAuth();
+        });
+      }
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && backdrop && backdrop.classList.contains("open")) closeAuth();
+      });
+
+      if (form) {
+        form.addEventListener("submit", async (ev) => {
+          ev.preventDefault();
+          const email = document.getElementById("idx-email").value.trim();
+          const password = document.getElementById("idx-pw").value;
+          if (!email || !password) return;
+          btnSubmit.disabled = true;
+          msg.textContent = "로그인 확인 중...";
+          msg.className = "auth-msg info";
+          try {
+            const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+              method: "POST",
+              headers: {
+                "apikey": SUPABASE_KEY,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ email, password }),
+            });
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok || !body.access_token || !body.user?.id) {
+              throw new Error(body.error_description || body.msg || "이메일 또는 비밀번호를 확인해 주세요.");
+            }
+            let nickname = (body.user.user_metadata && body.user.user_metadata.nickname) || "";
+            try {
+              const pr = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(body.user.id)}&select=nickname`, {
+                headers: {
+                  "apikey": SUPABASE_KEY,
+                  "Authorization": `Bearer ${body.access_token}`,
+                },
+              });
+              if (pr.ok) {
+                const pRows = await pr.json();
+                if (Array.isArray(pRows) && pRows[0]?.nickname) nickname = pRows[0].nickname;
+              }
+            } catch (_e) {}
+
+            setSession({
+              access_token: body.access_token,
+              user_id: body.user.id,
+              nickname: nickname || "회원",
+            });
+            document.getElementById("idx-pw").value = "";
+            closeAuth();
+          } catch (err) {
+            msg.textContent = err.message || "로그인에 실패했습니다.";
+            msg.className = "auth-msg";
+          } finally {
+            btnSubmit.disabled = false;
+          }
+        });
+      }
+
+      syncUI();
     })();
   </script>
 </body>

@@ -641,7 +641,7 @@
 
   <script>
     (function () {
-      const SESSION_KEY = "aitradebot_web_review_session";
+      const SESSION_KEY = "aitradebot_web_session";
       const backdrop = document.getElementById("auth-write-backdrop");
       const btnOpen = document.getElementById("btn-open-write");
       const btnClose = document.getElementById("btn-close-modal");
@@ -671,15 +671,15 @@
 
       function getSession() {
         try {
-          const raw = sessionStorage.getItem(SESSION_KEY);
+          const raw = localStorage.getItem(SESSION_KEY);
           return raw ? JSON.parse(raw) : null;
         } catch (_e) { return null; }
       }
 
       function setSession(s) {
         try {
-          if (s) sessionStorage.setItem(SESSION_KEY, JSON.stringify(s));
-          else sessionStorage.removeItem(SESSION_KEY);
+          if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+          else localStorage.removeItem(SESSION_KEY);
         } catch (_e) {}
         syncAuthUI();
       }
