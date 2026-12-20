@@ -1,34 +1,18 @@
 {
-  "latest": "1.0.1",
+  "latest": "1.0.0",
   "min_required": "1.0.0",
   "notice": "업데이트 전 실행 중인 봇을 일시정지하거나 포지션 상태를 확인하세요.",
   "versions": [
     {
-      "version": "1.0.1",
-      "released_at": "2026-12-20",
-      "installer_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.1/AITradeBot-Setup-1.0.1.exe",
-      "download_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.1/AITradeBot-1.0.1.zip",
-      "sha256": "29231a439476ba01e84bb740ea7c81f2db9119b2c90fb2c56bb17315b59be7e7",
-      "size_mb": 39.36,
-      "rollback_allowed": true,
-      "changelog": [
-      "2단계 비밀번호 찾기(자동 발송 · 인증 버튼 분리 · 오류 한글화) 개선",
-      "로그인 전 상단 모드 버튼(현물·모의·알림만) 초기화 표시 및 로그인 완료 시 저장된 모드·자동 연결·자동 시작 복원 개선",
-      "매매 설정 체크박스 오클릭 방지 및 SL/TP 기준을 내 원금(ROE%)으로 통합·고정",
-      "상세 차트 다중 진입(2차 진입) 화살표 표시 누락 수정",
-      "시작 런처 바깥 테두리 금색 복구 및 자동 업데이트 체크박스 연동 개선"
-      ]
-    },
-    {
       "version": "1.0.0",
-      "released_at": "2026-12-20",
+      "released_at": "2026-12-21",
       "installer_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.0/AITradeBot-Setup-1.0.0.exe",
       "download_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.0/AITradeBot-1.0.0.zip",
-      "sha256": "26b53baf445ebb66cc1b719bedbc15131bd131b93aa42691e6e8928daa406bf3",
-      "size_mb": 39.35,
+      "sha256": "919e350850b552dc0ba26df70dd31d84baefd3575485c86f8d900c69da7f5ca4",
+      "size_mb": 61.01,
       "rollback_allowed": true,
       "changelog": [
-        "최초 정식 배포 버전"
+        "v1.0.0 업데이트"
       ]
     }
   ]
