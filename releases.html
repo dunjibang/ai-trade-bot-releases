@@ -138,18 +138,6 @@
       font-size: 12px;
       color: var(--sub);
     }
-    .dl-summary {
-      display: none;
-      margin: 6px 0 14px;
-      padding: 8px 12px;
-      border-radius: 9px;
-      background: rgba(34, 197, 94, 0.08);
-      border: 1px solid rgba(34, 197, 94, 0.25);
-      font-size: 12.5px;
-      color: #cbd5e1;
-    }
-    .dl-summary strong { color: #4ade80; }
-    .dl-cnt { color: #4ade80; font-weight: 700; margin-left: 6px; }
     ul {
       margin: 0 0 14px;
       padding-left: 18px;
@@ -216,7 +204,6 @@
   <div class="wrap">
     <div class="brand">AI Trade Bot</div>
     <h1>버전 · 업데이트 내역</h1>
-    <div class="dl-summary" id="dl-summary"></div>
     <div class="notice" id="notice"></div>
     <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(148,163,184,0.22); border-radius:10px; padding:10px 14px; font-size:12.5px; color:#cbd5e1; margin:0 0 18px; line-height:1.6;">본 프로그램은 <strong>코인 거래소 바이비트(Bybit)에서 현물·선물을 AI 자동매매를 지원하는 데스크톱 보조 프로그램</strong>입니다.<br /><span style="color:#94a3b8;">※ 신규 배포 프로그램 특성상 다운로드 경고가 뜰 수 있습니다.</span></div>
     <div class="list" id="list">
@@ -280,58 +267,16 @@
                   <span class="ver-title">v${escapeHtml(ver)}</span>
                   ${isLatest ? '<span class="badge">최신 버전</span>' : ''}
                 </div>
-                <span class="date">${escapeHtml(v.released_at || "")}${escapeHtml(sizeTxt)}<span class="dl-cnt" data-ver="${escapeHtml(ver)}"></span></span>
+                <span class="date">${escapeHtml(v.released_at || "")}${escapeHtml(sizeTxt)}</span>
               </div>
               <ul>${logItems}</ul>
               ${dlHtml}
             </article>
           `;
         }).join("");
-        loadDownloadCounts();
       } catch (err) {
         host.innerHTML = `<div class="empty">릴리스 정보를 불러오지 못했습니다. (${escapeHtml(err.message)})</div>`;
       }
-    }
-
-
-    async function loadDownloadCounts() {
-      try {
-        const res = await fetch("https://api.github.com/repos/dunjibang/ai-trade-bot-releases/releases?per_page=30");
-        if (!res.ok) return;
-        const releases = await res.json();
-        if (!Array.isArray(releases) || !releases.length) return;
-
-        let totalAll = 0, totalExe = 0, totalZip = 0;
-        const byVer = {};
-
-        for (const r of releases) {
-          const ver = String(r.tag_name || "").trim().replace(/^v/i, "");
-          let exe = 0, zip = 0;
-          for (const a of (Array.isArray(r.assets) ? r.assets : [])) {
-            const name = String(a.name || "").toLowerCase();
-            const cnt = Number(a.download_count) || 0;
-            if (name.endsWith(".exe")) exe += cnt;
-            else if (name.endsWith(".zip")) zip += cnt;
-          }
-          totalExe += exe;
-          totalZip += zip;
-          totalAll += (exe + zip);
-          if (ver) byVer[ver] = { exe, zip, sum: exe + zip };
-        }
-
-        const sumEl = document.getElementById("dl-summary");
-        if (sumEl && totalAll > 0) {
-          sumEl.innerHTML = `누적 다운로드 <strong>${totalAll.toLocaleString()}회</strong> <span style="color:#94a3b8;">(설치 .exe ${totalExe.toLocaleString()}회 · 무설치/자동업데이트 .zip ${totalZip.toLocaleString()}회)</span>`;
-          sumEl.style.display = "block";
-        }
-
-        document.querySelectorAll(".dl-cnt[data-ver]").forEach(el => {
-          const info = byVer[el.getAttribute("data-ver") || ""];
-          if (info && info.sum > 0) {
-            el.textContent = `· ${info.sum.toLocaleString()}회 (exe ${info.exe} / zip ${info.zip})`;
-          }
-        });
-      } catch (_e) {}
     }
 
     loadReleases();
