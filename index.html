@@ -462,6 +462,63 @@
       outline: none;
     }
     .auth-field input:focus { border-color: #f7a600; }
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 42px; }
+    .pw-eye {
+      position: absolute;
+      top: 50%;
+      right: 8px;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+    .pw-eye:hover { color: #f7a600; }
+    .auth-subrow {
+      display: flex;
+      justify-content: flex-end;
+      margin: -6px 0 6px;
+    }
+    .auth-sublink {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 0;
+      text-decoration: underline;
+    }
+    .auth-sublink:hover { color: #f7a600; }
+    .auth-info-box {
+      background: #0d131b;
+      border: 1px solid #263140;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+    .auth-danger-btn {
+      width: 100%;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: rgba(239, 68, 68, 0.1);
+      color: #fca5a5;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .auth-danger-btn:hover { background: rgba(239, 68, 68, 0.2); color: #fecaca; }
+    .auth-danger-btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .auth-msg {
       min-height: 18px;
       font-size: 12.5px;
@@ -571,7 +628,7 @@
         <a href="./reviews.html">전체 후기</a>
         <a href="./beta.html" class="nav-beta-link">베타 테스터</a>
         <span class="nav-user-chip" id="nav-user-chip">
-          <strong id="nav-user-nick">회원</strong>
+          <button type="button" id="nav-btn-account" style="border:none;background:transparent;color:inherit;font:inherit;font-weight:800;cursor:pointer;padding:0;" title="내 계정 관리"><strong id="nav-user-nick">회원</strong></button>
           <button type="button" class="nav-logout-btn" id="nav-btn-logout">로그아웃</button>
         </span>
         <button type="button" class="nav-auth-btn" id="nav-btn-login">로그인</button>
@@ -965,11 +1022,11 @@
   </script>
   <div class="beta-backdrop" id="auth-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
     <div class="beta-modal" style="max-width:420px;">
-      <div class="beta-modal-badge">ACCOUNT · 회원 로그인 / 가입</div>
+      <div class="beta-modal-badge" id="auth-modal-badge">ACCOUNT · 회원 로그인 / 가입</div>
       <h2 id="auth-modal-title">AI Trade Bot 계정</h2>
-      <p style="margin-bottom:12px;">하나의 계정으로 홈페이지 후기·글쓰기와 Windows 프로그램을 함께 이용하실 수 있습니다.</p>
+      <p id="auth-modal-desc" style="margin-bottom:12px;">하나의 계정으로 홈페이지 후기·글쓰기와 Windows 프로그램을 함께 이용하실 수 있습니다.</p>
 
-      <div class="auth-tabs" role="tablist">
+      <div class="auth-tabs" id="auth-tabs" role="tablist">
         <button type="button" class="auth-tab active" id="tab-login" role="tab">로그인</button>
         <button type="button" class="auth-tab" id="tab-signup" role="tab">회원가입</button>
       </div>
@@ -982,7 +1039,13 @@
         </div>
         <div class="auth-field">
           <label for="idx-pw">비밀번호</label>
-          <input id="idx-pw" type="password" required placeholder="비밀번호 입력" autocomplete="current-password" />
+          <div class="pw-wrap">
+            <input id="idx-pw" type="password" required placeholder="비밀번호 입력" autocomplete="current-password" />
+            <button type="button" class="pw-eye" data-pw-toggle="idx-pw" aria-label="비밀번호 보기">👁</button>
+          </div>
+        </div>
+        <div class="auth-subrow">
+          <button type="button" class="auth-sublink" id="btn-open-forgot">비밀번호 찾기</button>
         </div>
         <div class="auth-msg" id="idx-auth-msg"></div>
         <div class="beta-modal-btns">
@@ -999,7 +1062,10 @@
         </div>
         <div class="auth-field">
           <label for="su-pw">비밀번호 (6자 이상)</label>
-          <input id="su-pw" type="password" required minlength="6" placeholder="6자 이상 입력" autocomplete="new-password" />
+          <div class="pw-wrap">
+            <input id="su-pw" type="password" required minlength="6" placeholder="6자 이상 입력" autocomplete="new-password" />
+            <button type="button" class="pw-eye" data-pw-toggle="su-pw" aria-label="비밀번호 보기">👁</button>
+          </div>
         </div>
         <div class="auth-field">
           <label for="su-nick">닉네임</label>
@@ -1013,14 +1079,70 @@
 
         <div class="auth-otp-box" id="su-otp-box">
           <div style="font-size:12.5px;color:#fde68a;font-weight:700;margin-bottom:8px;">
-            메일로 전송된 6자리 인증번호를 입력해 주세요. (스팸함 확인)
+            메일로 전송된 6자리 인증번호를 입력해 주세요. (유효시간 3분 · 스팸함 확인)
           </div>
           <div class="auth-otp-row">
-            <input id="su-otp" type="text" inputmode="numeric" maxlength="8" placeholder="6자리 숫자" />
+            <input id="su-otp" type="text" inputmode="numeric" maxlength="6" placeholder="6자리 숫자" />
             <button type="button" class="auth-otp-btn" id="su-otp-verify">인증 확인</button>
           </div>
         </div>
       </form>
+
+      <!-- 비밀번호 찾기 / 재설정 -->
+      <form id="index-forgot-form" style="display:none;">
+        <div class="auth-field">
+          <label for="fp-email">가입 이메일</label>
+          <input id="fp-email" type="email" required placeholder="가입한 이메일 주소" autocomplete="email" />
+        </div>
+        <div class="beta-modal-btns" style="margin-bottom:10px;">
+          <button type="button" class="beta-btn-go" id="fp-send-btn">인증번호 받기</button>
+          <button type="button" class="beta-btn-close" id="fp-back-btn">로그인으로</button>
+        </div>
+
+        <div class="auth-otp-box" id="fp-otp-box">
+          <div style="font-size:12.5px;color:#fde68a;font-weight:700;margin-bottom:8px;">
+            메일로 받은 6자리 인증번호를 입력해 주세요. (스팸함 확인)
+          </div>
+          <div class="auth-otp-row">
+            <input id="fp-otp" type="text" inputmode="numeric" maxlength="8" placeholder="6자리 숫자" />
+            <button type="button" class="auth-otp-btn" id="fp-otp-verify">인증 확인</button>
+          </div>
+        </div>
+
+        <div id="fp-pw-box" style="display:none;margin-top:12px;">
+          <div class="auth-field">
+            <label for="fp-new-pw">새 비밀번호 (6자 이상)</label>
+            <div class="pw-wrap">
+              <input id="fp-new-pw" type="password" minlength="6" placeholder="새 비밀번호 입력" autocomplete="new-password" />
+              <button type="button" class="pw-eye" data-pw-toggle="fp-new-pw" aria-label="비밀번호 보기">👁</button>
+            </div>
+          </div>
+          <div class="auth-field">
+            <label for="fp-new-pw2">새 비밀번호 확인</label>
+            <div class="pw-wrap">
+              <input id="fp-new-pw2" type="password" minlength="6" placeholder="새 비밀번호 다시 입력" autocomplete="new-password" />
+              <button type="button" class="pw-eye" data-pw-toggle="fp-new-pw2" aria-label="비밀번호 보기">👁</button>
+            </div>
+          </div>
+          <button type="button" class="beta-btn-go" id="fp-save-btn" style="width:100%;">비밀번호 변경</button>
+        </div>
+        <div class="auth-msg" id="fp-msg"></div>
+      </form>
+
+      <!-- 내 계정 (로그인 상태) -->
+      <div id="index-account-view" style="display:none;">
+        <div class="auth-info-box">
+          <div><strong>닉네임:</strong> <span id="acc-nick">-</span></div>
+          <div><strong>이메일:</strong> <span id="acc-email">-</span></div>
+        </div>
+        <div class="auth-msg" id="acc-msg"></div>
+        <div class="beta-modal-btns">
+          <button type="button" class="beta-btn-go" id="acc-pw-btn">비밀번호 변경</button>
+          <button type="button" class="beta-btn-close" id="acc-close">닫기</button>
+        </div>
+        <button type="button" class="auth-danger-btn" id="acc-logout-btn" style="border-color:#475569;background:#1e293b;color:#e2e8f0;">로그아웃</button>
+        <button type="button" class="auth-danger-btn" id="acc-delete-btn">회원 탈퇴 (계정 영구 삭제)</button>
+      </div>
     </div>
   </div>
 
@@ -1032,10 +1154,15 @@
 
       const btnLogin = document.getElementById("nav-btn-login");
       const btnLogout = document.getElementById("nav-btn-logout");
+      const btnAccount = document.getElementById("nav-btn-account");
       const userChip = document.getElementById("nav-user-chip");
       const userNick = document.getElementById("nav-user-nick");
 
       const backdrop = document.getElementById("auth-modal-backdrop");
+      const modalBadge = document.getElementById("auth-modal-badge");
+      const modalTitle = document.getElementById("auth-modal-title");
+      const modalDesc = document.getElementById("auth-modal-desc");
+      const tabsWrap = document.getElementById("auth-tabs");
       const tabLogin = document.getElementById("tab-login");
       const tabSignup = document.getElementById("tab-signup");
 
@@ -1043,6 +1170,7 @@
       const loginMsg = document.getElementById("idx-auth-msg");
       const btnLoginSubmit = document.getElementById("idx-login-submit");
       const btnClose = document.getElementById("idx-auth-close");
+      const btnOpenForgot = document.getElementById("btn-open-forgot");
 
       const suForm = document.getElementById("index-signup-form");
       const suMsg = document.getElementById("su-msg");
@@ -1052,8 +1180,34 @@
       const suOtpInput = document.getElementById("su-otp");
       const suOtpVerify = document.getElementById("su-otp-verify");
 
+      const fpForm = document.getElementById("index-forgot-form");
+      const fpEmail = document.getElementById("fp-email");
+      const fpSendBtn = document.getElementById("fp-send-btn");
+      const fpBackBtn = document.getElementById("fp-back-btn");
+      const fpOtpBox = document.getElementById("fp-otp-box");
+      const fpOtpInput = document.getElementById("fp-otp");
+      const fpOtpVerify = document.getElementById("fp-otp-verify");
+      const fpPwBox = document.getElementById("fp-pw-box");
+      const fpNewPw = document.getElementById("fp-new-pw");
+      const fpNewPw2 = document.getElementById("fp-new-pw2");
+      const fpSaveBtn = document.getElementById("fp-save-btn");
+      const fpMsg = document.getElementById("fp-msg");
+
+      const accView = document.getElementById("index-account-view");
+      const accNick = document.getElementById("acc-nick");
+      const accEmail = document.getElementById("acc-email");
+      const accMsg = document.getElementById("acc-msg");
+      const accPwBtn = document.getElementById("acc-pw-btn");
+      const accCloseBtn = document.getElementById("acc-close");
+      const accLogoutBtn = document.getElementById("acc-logout-btn");
+      const accDeleteBtn = document.getElementById("acc-delete-btn");
+
       let pendingEmail = "";
       let pendingNick = "";
+      let pendingPassword = "";
+      let pendingChallenge = "";
+      let recoveryToken = "";
+      let recoveryEmail = "";
 
       function getSession() {
         try {
@@ -1082,28 +1236,83 @@
         }
       }
 
+      function setMsg(el, text, cls = "") {
+        if (!el) return;
+        el.textContent = text || "";
+        el.className = cls ? `auth-msg ${cls}` : "auth-msg";
+      }
+
       function switchTab(mode) {
         const isLogin = mode === "login";
+        const isSignup = mode === "signup";
+        const isForgot = mode === "forgot";
+        const isAccount = mode === "account";
+
         tabLogin.classList.toggle("active", isLogin);
-        tabSignup.classList.toggle("active", !isLogin);
+        tabSignup.classList.toggle("active", isSignup);
+        tabsWrap.style.display = (isLogin || isSignup) ? "flex" : "none";
+
         loginForm.style.display = isLogin ? "block" : "none";
-        suForm.style.display = isLogin ? "none" : "block";
-        loginMsg.textContent = "";
-        loginMsg.className = "auth-msg";
-        suMsg.textContent = "";
-        suMsg.className = "auth-msg";
+        suForm.style.display = isSignup ? "block" : "none";
+        fpForm.style.display = isForgot ? "block" : "none";
+        accView.style.display = isAccount ? "block" : "none";
+
+        if (isForgot) {
+          modalBadge.textContent = "PASSWORD · 비밀번호 재설정";
+          modalTitle.textContent = "비밀번호 찾기";
+          modalDesc.textContent = "가입 이메일로 6자리 인증번호를 받아 새 비밀번호로 변경합니다.";
+        } else if (isAccount) {
+          const s = getSession();
+          modalBadge.textContent = "ACCOUNT · 내 계정 관리";
+          modalTitle.textContent = "내 계정";
+          modalDesc.textContent = "계정 정보 확인, 비밀번호 변경 및 회원 탈퇴를 진행할 수 있습니다.";
+          accNick.textContent = (s && s.nickname) || "회원";
+          accEmail.textContent = (s && s.email) || "-";
+        } else {
+          modalBadge.textContent = "ACCOUNT · 회원 로그인 / 가입";
+          modalTitle.textContent = "AI Trade Bot 계정";
+          modalDesc.textContent = "하나의 계정으로 홈페이지 후기·글쓰기와 Windows 프로그램을 함께 이용하실 수 있습니다.";
+        }
+
+        setMsg(loginMsg, "");
+        setMsg(suMsg, "");
+        setMsg(fpMsg, "");
+        setMsg(accMsg, "");
       }
 
       function openAuth(mode = "login") {
         switchTab(mode);
         suOtpBox.classList.remove("show");
         suOtpInput.value = "";
+        fpOtpBox.classList.remove("show");
+        fpPwBox.style.display = "none";
+        fpOtpInput.value = "";
+        fpNewPw.value = "";
+        fpNewPw2.value = "";
+        recoveryToken = "";
+        if (mode === "forgot") {
+          const s = getSession();
+          const curEm = (document.getElementById("idx-email").value || "").trim() || (s && s.email) || "";
+          fpEmail.value = curEm;
+        }
         backdrop.classList.add("open");
       }
 
       function closeAuth() {
         backdrop.classList.remove("open");
       }
+
+      // 비밀번호 보기/숨기기 토글
+      backdrop.querySelectorAll("[data-pw-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-pw-toggle");
+          const inp = document.getElementById(targetId);
+          if (!inp) return;
+          const show = inp.type === "password";
+          inp.type = show ? "text" : "password";
+          btn.textContent = show ? "🙈" : "👁";
+        });
+      });
 
       async function fetchNickname(userId, accessToken, fallback) {
         try {
@@ -1141,9 +1350,19 @@
       if (tabLogin) tabLogin.addEventListener("click", () => switchTab("login"));
       if (tabSignup) tabSignup.addEventListener("click", () => switchTab("signup"));
       if (btnLogin) btnLogin.addEventListener("click", () => openAuth("login"));
+      if (btnAccount) btnAccount.addEventListener("click", () => openAuth("account"));
       if (btnClose) btnClose.addEventListener("click", closeAuth);
       if (suClose) suClose.addEventListener("click", closeAuth);
+      if (accCloseBtn) accCloseBtn.addEventListener("click", closeAuth);
+      if (btnOpenForgot) btnOpenForgot.addEventListener("click", () => openAuth("forgot"));
+      if (fpBackBtn) fpBackBtn.addEventListener("click", () => {
+        const s = getSession();
+        if (s && s.access_token) switchTab("account");
+        else switchTab("login");
+      });
       if (btnLogout) btnLogout.addEventListener("click", () => setSession(null));
+      if (accLogoutBtn) accLogoutBtn.addEventListener("click", () => { setSession(null); closeAuth(); });
+      if (accPwBtn) accPwBtn.addEventListener("click", () => openAuth("forgot"));
       if (backdrop) {
         backdrop.addEventListener("click", (ev) => {
           if (ev.target === backdrop) closeAuth();
@@ -1161,8 +1380,7 @@
           const password = document.getElementById("idx-pw").value;
           if (!email || !password) return;
           btnLoginSubmit.disabled = true;
-          loginMsg.textContent = "로그인 확인 중...";
-          loginMsg.className = "auth-msg info";
+          setMsg(loginMsg, "로그인 확인 중...", "info");
           try {
             const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
               method: "POST",
@@ -1181,84 +1399,170 @@
             setSession({
               access_token: body.access_token,
               user_id: body.user.id,
+              email: body.user.email || email,
               nickname,
             });
             document.getElementById("idx-pw").value = "";
             closeAuth();
           } catch (err) {
-            loginMsg.textContent = err.message || "로그인에 실패했습니다.";
-            loginMsg.className = "auth-msg";
+            setMsg(loginMsg, err.message || "로그인에 실패했습니다.");
           } finally {
             btnLoginSubmit.disabled = false;
           }
         });
       }
 
-      // 회원가입 요청 (중복 이메일 선확인 → OTP 발송)
+      // 회원가입 요청 (중복 이메일 선확인 → 무저장 signup-otp Edge Function 발송)
       if (suForm) {
         suForm.addEventListener("submit", async (ev) => {
           ev.preventDefault();
-          const email = document.getElementById("su-email").value.trim();
+          const email = document.getElementById("su-email").value.trim().toLowerCase();
           const password = document.getElementById("su-pw").value;
           const nickname = document.getElementById("su-nick").value.trim();
           if (!email || password.length < 6 || !nickname) {
-            suMsg.textContent = "이메일, 6자 이상 비밀번호, 닉네임을 모두 입력해 주세요.";
-            suMsg.className = "auth-msg";
+            setMsg(suMsg, "이메일, 6자 이상 비밀번호, 닉네임을 모두 입력해 주세요.");
             return;
           }
           suSubmit.disabled = true;
           suOtpBox.classList.remove("show");
-          suMsg.textContent = "가입 가능 여부 확인 중...";
-          suMsg.className = "auth-msg info";
+          setMsg(suMsg, "가입 가능 여부 확인 중...", "info");
           try {
             const exists = await checkEmailExists(email);
             if (exists === true) {
-              suMsg.textContent = "이미 가입된 회원입니다. [로그인] 탭에서 로그인해 주세요.";
-              suMsg.className = "auth-msg";
+              setMsg(suMsg, "이미 가입된 회원입니다. [로그인] 탭에서 로그인해 주세요.");
               return;
             }
-            suMsg.textContent = "회원가입 인증 메일 발송 중...";
-            const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+            setMsg(suMsg, "이메일 인증번호 발송 중...", "info");
+            const res = await fetch(`${SUPABASE_URL}/functions/v1/signup-otp`, {
               method: "POST",
               headers: {
                 "apikey": SUPABASE_KEY,
                 "Content-Type": "application/json",
               },
-              body: JSON.stringify({ email, password, data: { nickname } }),
+              body: JSON.stringify({ action: "send", email }),
             });
             const body = await res.json().catch(() => ({}));
             if (!res.ok) {
-              throw new Error(body.msg || body.error_description || "회원가입 요청에 실패했습니다.");
+              throw new Error(body.error || body.msg || "인증번호 발송에 실패했습니다.");
             }
             pendingEmail = email;
             pendingNick = nickname;
+            pendingPassword = password;
+            pendingChallenge = String(body.challenge_token || "");
             suOtpBox.classList.add("show");
             suOtpInput.value = "";
             suOtpInput.focus();
-            suMsg.textContent = "✅ 인증번호가 발송되었습니다. 아래에 6자리 숫자를 입력해 주세요.";
-            suMsg.className = "auth-msg ok";
+            setMsg(suMsg, "✅ 인증번호가 발송되었습니다. 아래에 6자리 숫자를 입력해 주세요.", "ok");
           } catch (err) {
-            suMsg.textContent = err.message || "회원가입에 실패했습니다.";
-            suMsg.className = "auth-msg";
+            setMsg(suMsg, err.message || "회원가입에 실패했습니다.");
           } finally {
             suSubmit.disabled = false;
           }
         });
       }
 
-      // 6자리 이메일 인증 확인
+      // 6자리 이메일 인증 확인 (무저장 signup-otp 검증 후 확정 가입)
       if (suOtpVerify) {
         suOtpVerify.addEventListener("click", async () => {
-          const token = String(suOtpInput.value || "").replace(/\D/g, "");
-          const email = pendingEmail || document.getElementById("su-email").value.trim();
-          if (!email || token.length < 6) {
-            suMsg.textContent = "메일로 받은 6자리 인증번호를 입력해 주세요.";
-            suMsg.className = "auth-msg";
+          const otp = String(suOtpInput.value || "").replace(/\D/g, "");
+          const email = pendingEmail || document.getElementById("su-email").value.trim().toLowerCase();
+          const password = pendingPassword || document.getElementById("su-pw").value;
+          const nickname = pendingNick || document.getElementById("su-nick").value.trim();
+          if (!email || otp.length !== 6) {
+            setMsg(suMsg, "메일로 받은 6자리 인증번호를 입력해 주세요.");
+            return;
+          }
+          if (!pendingChallenge) {
+            setMsg(suMsg, "인증 정보가 만료되었습니다. [인증번호 받기 · 가입]을 다시 눌러 주세요.");
             return;
           }
           suOtpVerify.disabled = true;
-          suMsg.textContent = "인증번호 확인 중...";
-          suMsg.className = "auth-msg info";
+          setMsg(suMsg, "인증번호 확인 중...", "info");
+          try {
+            const res = await fetch(`${SUPABASE_URL}/functions/v1/signup-otp`, {
+              method: "POST",
+              headers: {
+                "apikey": SUPABASE_KEY,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                action: "verify",
+                email,
+                password,
+                nickname,
+                otp,
+                challenge_token: pendingChallenge,
+              }),
+            });
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              throw new Error(body.error || body.msg || "인증번호가 잘못되었거나 만료되었습니다.");
+            }
+            pendingChallenge = "";
+            pendingPassword = "";
+            document.getElementById("su-pw").value = "";
+            suOtpBox.classList.remove("show");
+            switchTab("login");
+            document.getElementById("idx-email").value = email;
+            setMsg(loginMsg, "✅ 회원가입이 완료되었습니다. 로그인해 주세요.", "ok");
+          } catch (err) {
+            suOtpInput.value = "";
+            setMsg(suMsg, err.message || "인증 확인에 실패했습니다.");
+          } finally {
+            suOtpVerify.disabled = false;
+          }
+        });
+      }
+
+      // 비밀번호 찾기 1단계: 인증번호 발송
+      if (fpSendBtn) {
+        fpSendBtn.addEventListener("click", async () => {
+          const email = fpEmail.value.trim();
+          if (!email) {
+            setMsg(fpMsg, "가입 이메일을 입력해 주세요.");
+            return;
+          }
+          fpSendBtn.disabled = true;
+          recoveryToken = "";
+          fpPwBox.style.display = "none";
+          setMsg(fpMsg, "재설정 인증번호 발송 중...", "info");
+          try {
+            const res = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
+              method: "POST",
+              headers: {
+                "apikey": SUPABASE_KEY,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ email }),
+            });
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              throw new Error(body.msg || body.error_description || "인증번호 발송에 실패했습니다.");
+            }
+            recoveryEmail = email;
+            fpOtpBox.classList.add("show");
+            fpOtpInput.value = "";
+            fpOtpInput.focus();
+            setMsg(fpMsg, "✅ 인증번호가 발송되었습니다. 가장 최근 메일의 번호를 입력해 주세요.", "ok");
+          } catch (err) {
+            setMsg(fpMsg, err.message || "인증번호 발송에 실패했습니다.");
+          } finally {
+            fpSendBtn.disabled = false;
+          }
+        });
+      }
+
+      // 비밀번호 찾기 2단계: 인증번호 확인
+      if (fpOtpVerify) {
+        fpOtpVerify.addEventListener("click", async () => {
+          const email = recoveryEmail || fpEmail.value.trim();
+          const token = String(fpOtpInput.value || "").replace(/\D/g, "");
+          if (!email || token.length < 6) {
+            setMsg(fpMsg, "이메일과 6자리 이상 인증번호를 입력해 주세요.");
+            return;
+          }
+          fpOtpVerify.disabled = true;
+          setMsg(fpMsg, "인증번호 확인 중...", "info");
           try {
             const res = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
               method: "POST",
@@ -1266,38 +1570,118 @@
                 "apikey": SUPABASE_KEY,
                 "Content-Type": "application/json",
               },
-              body: JSON.stringify({ type: "signup", email, token }),
+              body: JSON.stringify({ type: "recovery", email, token }),
             });
             const body = await res.json().catch(() => ({}));
-            if (!res.ok) {
+            if (!res.ok || !body.access_token) {
               const raw = String(body.msg || body.error_description || "").toLowerCase();
               if (raw.includes("expired") || raw.includes("invalid") || raw.includes("token")) {
                 throw new Error("인증번호가 잘못되었거나 만료되었습니다.");
               }
-              throw new Error(body.msg || body.error_description || "인증에 실패했습니다.");
+              throw new Error(body.msg || body.error_description || "인증번호 확인에 실패했습니다.");
             }
-            if (body.access_token && body.user?.id) {
-              const nickname = await fetchNickname(body.user.id, body.access_token, pendingNick);
-              setSession({
-                access_token: body.access_token,
-                user_id: body.user.id,
-                nickname,
-              });
-              suOtpBox.classList.remove("show");
-              document.getElementById("su-pw").value = "";
-              closeAuth();
-            } else {
-              switchTab("login");
-              document.getElementById("idx-email").value = email;
-              loginMsg.textContent = "✅ 회원가입 인증이 완료되었습니다. 로그인해 주세요.";
-              loginMsg.className = "auth-msg ok";
-            }
+            recoveryToken = body.access_token;
+            fpPwBox.style.display = "block";
+            fpNewPw.focus();
+            setMsg(fpMsg, "✅ 인증 완료! 새 비밀번호를 입력해 주세요.", "ok");
           } catch (err) {
-            suOtpInput.value = "";
-            suMsg.textContent = err.message || "인증 확인에 실패했습니다.";
-            suMsg.className = "auth-msg";
+            setMsg(fpMsg, err.message || "인증 확인에 실패했습니다.");
           } finally {
-            suOtpVerify.disabled = false;
+            fpOtpVerify.disabled = false;
+          }
+        });
+      }
+
+      // 비밀번호 찾기 3단계: 새 비밀번호 변경
+      if (fpSaveBtn) {
+        fpSaveBtn.addEventListener("click", async () => {
+          const pw1 = fpNewPw.value;
+          const pw2 = fpNewPw2.value;
+          if (!recoveryToken) {
+            setMsg(fpMsg, "먼저 인증번호 확인을 완료해 주세요.");
+            return;
+          }
+          if (pw1.length < 6) {
+            setMsg(fpMsg, "새 비밀번호는 6자 이상 입력해 주세요.");
+            return;
+          }
+          if (pw1 !== pw2) {
+            setMsg(fpMsg, "새 비밀번호와 확인 입력이 일치하지 않습니다.");
+            return;
+          }
+          fpSaveBtn.disabled = true;
+          setMsg(fpMsg, "비밀번호 변경 중...", "info");
+          try {
+            const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+              method: "PUT",
+              headers: {
+                "apikey": SUPABASE_KEY,
+                "Authorization": `Bearer ${recoveryToken}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ password: pw1 }),
+            });
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              const raw = String(body.msg || body.error_description || "").toLowerCase();
+              if (raw.includes("same") || raw.includes("different from the old")) {
+                throw new Error("이전과 같은 비밀번호는 사용할 수 없습니다.");
+              }
+              throw new Error(body.msg || body.error_description || "비밀번호 변경에 실패했습니다.");
+            }
+            const doneEm = recoveryEmail || fpEmail.value.trim();
+            recoveryToken = "";
+            fpNewPw.value = "";
+            fpNewPw2.value = "";
+            setSession(null);
+            switchTab("login");
+            document.getElementById("idx-email").value = doneEm;
+            setMsg(loginMsg, "✅ 비밀번호가 변경되었습니다. 새 비밀번호로 로그인해 주세요.", "ok");
+          } catch (err) {
+            setMsg(fpMsg, err.message || "비밀번호 변경에 실패했습니다.");
+          } finally {
+            fpSaveBtn.disabled = false;
+          }
+        });
+      }
+
+      // 회원 탈퇴 (영구 삭제 RPC 호출)
+      if (accDeleteBtn) {
+        accDeleteBtn.addEventListener("click", async () => {
+          const s = getSession();
+          if (!s || !s.access_token) {
+            setMsg(accMsg, "로그인된 상태가 아닙니다.");
+            return;
+          }
+          if (!confirm("정말 탈퇴하시겠습니까?\n계정이 영구 삭제되며 되돌릴 수 없습니다.")) return;
+          const typed = prompt("탈퇴를 진행하려면 '탈퇴'를 정확히 입력해 주세요.");
+          if (typed !== "탈퇴") {
+            setMsg(accMsg, "회원 탈퇴가 취소되었습니다.", "info");
+            return;
+          }
+          accDeleteBtn.disabled = true;
+          setMsg(accMsg, "회원 탈퇴 처리 중...", "info");
+          try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/delete_my_account`, {
+              method: "POST",
+              headers: {
+                "apikey": SUPABASE_KEY,
+                "Authorization": `Bearer ${s.access_token}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({}),
+            });
+            if (!res.ok) {
+              const body = await res.json().catch(() => ({}));
+              throw new Error(body.message || body.msg || "회원 탈퇴 처리에 실패했습니다.");
+            }
+            setSession(null);
+            closeAuth();
+            alert("회원 탈퇴가 완료되었습니다.");
+          } catch (err) {
+            setMsg(accMsg, err.message || "회원 탈퇴에 실패했습니다.");
+          } finally {
+            accDeleteBtn.disabled = false;
           }
         });
       }
