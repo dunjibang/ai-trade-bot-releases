@@ -270,6 +270,34 @@
       color: var(--sub);
       margin: 0 0 12px;
     }
+    .feature-shot-wrap {
+      max-width: 720px;
+      margin: 18px auto 26px;
+      text-align: center;
+    }
+    .feature-shot-link {
+      display: block;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--card);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .feature-shot-link:hover {
+      transform: translateY(-2px);
+      border-color: rgba(247, 166, 0, 0.55);
+    }
+    .feature-shot {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .feature-shot-cap {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--sub);
+    }
     .notice {
       background: rgba(247, 166, 0, 0.08);
       border: 1px solid rgba(247, 166, 0, 0.28);
@@ -626,6 +654,12 @@
     <section class="section" id="features">
       <h2 class="section-title">핵심 기능</h2>
       <p class="section-sub">실전 매매부터 글로벌 고래 추적, 자금 이동, AI 리스크 검수까지 하나의 프로그램에 담았습니다.</p>
+      <figure class="feature-shot-wrap">
+        <a class="feature-shot-link" href="./aitradebot.png" target="_blank" rel="noopener" title="클릭하면 원본 크기로 볼 수 있습니다">
+          <img class="feature-shot" src="./aitradebot.png" alt="AI Trade Bot 전체 실행 화면" loading="lazy" />
+        </a>
+        <figcaption class="feature-shot-cap">실제 실행 화면 (클릭하면 원본 크기로 확대됩니다)</figcaption>
+      </figure>
       <div class="grid">
         <div class="card">
           <img class="card-thumb" src="./feature_1.png" alt="현물·선물·모의·실전 통합 매매" loading="lazy" />
