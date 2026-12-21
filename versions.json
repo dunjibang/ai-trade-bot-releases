@@ -1,18 +1,36 @@
 {
-  "latest": "1.0.0",
+  "latest": "1.0.1",
   "min_required": "1.0.0",
   "notice": "업데이트 전 실행 중인 봇을 일시정지하거나 포지션 상태를 확인하세요.",
   "versions": [
     {
+      "version": "1.0.1",
+      "released_at": "2026-12-19",
+      "installer_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.1/AITradeBot-Setup-1.0.1.exe",
+      "download_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.1/AITradeBot-1.0.1.zip",
+      "sha256": "7ab4dd9c9ff3c3e95b304fcd333c414cf0ab0be931316636ea7066ff69f138ae",
+      "size_mb": 61.02,
+      "rollback_allowed": true,
+      "changelog": [
+        "v1.0.1 업데이트",
+        "고래 수급 창에 '최근 24봉' 바 그래프 추가 및 포착 후보 [OI24봉·5m] 로그 출력",
+        "초기 돌파 포착 기준 개선 (24h 변동폭 8%, 거래량 폭발 4배, 응축·박스돌파·몸통 비율 필터)",
+        "돌파 포지션([TV-2]·[11]) 본절/트레일링 버퍼 완화",
+        "청산 사유 표기 정리 (트레일링/본절 익절(SL), 수익/손실 청산(기타) 구분)",
+        "대기 주문 현재가 드래그 시 즉시 시장가 체결 전환(정밀 차트)",
+        "주문 금액 범위 내 주문 및 잔고 부족 시 거래소 메시지 표시",
+      ]
+    },
+    {
       "version": "1.0.0",
-      "released_at": "2026-12-18",
+      "released_at": "2026-12-16",
       "installer_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.0/AITradeBot-Setup-1.0.0.exe",
       "download_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.0/AITradeBot-1.0.0.zip",
       "sha256": "5e968d415f57e61e58c5a90965706e5d9253a33daae47415a2960e1d13b99124",
       "size_mb": 61.02,
       "rollback_allowed": true,
       "changelog": [
-        "v1.0.0 업데이트"
+        "v1.0.0 배포버전"
       ]
     }
   ]
