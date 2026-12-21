@@ -5,11 +5,11 @@
   "versions": [
     {
       "version": "1.0.0",
-      "released_at": "2026-12-21",
+      "released_at": "2026-12-18",
       "installer_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.0/AITradeBot-Setup-1.0.0.exe",
       "download_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.0/AITradeBot-1.0.0.zip",
-      "sha256": "919e350850b552dc0ba26df70dd31d84baefd3575485c86f8d900c69da7f5ca4",
-      "size_mb": 61.01,
+      "sha256": "5e968d415f57e61e58c5a90965706e5d9253a33daae47415a2960e1d13b99124",
+      "size_mb": 61.02,
       "rollback_allowed": true,
       "changelog": [
         "v1.0.0 업데이트"
