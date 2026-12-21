@@ -239,16 +239,21 @@
           const isLatest = ver && ver === latest;
           const instUrl = String(v.installer_url || "").trim();
           const zipUrl = String(v.download_url || "").trim();
-          const rawUrl = (instUrl && !instUrl.includes("YOUR_ORG") && instUrl.startsWith("https://"))
-            ? instUrl
-            : zipUrl;
-          const hasRealUrl = rawUrl && !rawUrl.includes("YOUR_ORG") && rawUrl.startsWith("https://");
+          const hasInstUrl = instUrl && !instUrl.includes("YOUR_ORG") && instUrl.startsWith("https://");
+          const hasZipUrl = zipUrl && !zipUrl.includes("YOUR_ORG") && zipUrl.startsWith("https://");
           const sizeTxt = Number(v.size_mb) > 0 ? ` · ${Number(v.size_mb).toFixed(1)} MB` : "";
           const logItems = Array.isArray(v.changelog) && v.changelog.length
             ? v.changelog.map(c => `<li>${escapeHtml(c)}</li>`).join("")
             : `<li>안정성 및 성능 개선</li>`;
-          const dlHtml = hasRealUrl
-            ? `<a class="dl-btn" href="${escapeHtml(rawUrl)}" target="_blank" rel="noopener">⬇ v${escapeHtml(ver)} 설치 파일 받기</a>`
+          const btns = [];
+          if (hasInstUrl) {
+            btns.push(`<a class="dl-btn" href="${escapeHtml(instUrl)}" target="_blank" rel="noopener">⬇ v${escapeHtml(ver)} 설치 파일 (.exe)</a>`);
+          }
+          if (hasZipUrl) {
+            btns.push(`<a class="dl-btn" style="background:#1e293b; color:#e2e8f0; border:1px solid #334155;" href="${escapeHtml(zipUrl)}" target="_blank" rel="noopener">📦 v${escapeHtml(ver)} 포터블 (.zip)</a>`);
+          }
+          const dlHtml = btns.length
+            ? `<div style="display:flex; flex-wrap:wrap; gap:8px;">${btns.join("")}</div>`
             : `<span class="dl-pending">정식 설치 파일 업로드 준비 중</span>`;
           return `
             <article class="card">

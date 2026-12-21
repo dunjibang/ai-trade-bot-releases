@@ -564,7 +564,10 @@
       </p>
       <div class="cta-row">
         <a id="hero-dl-btn" class="btn btn-primary" href="./releases.html">
-          ⬇ 프로그램 다운로드
+          ⬇ 설치 파일 (.exe)
+        </a>
+        <a id="hero-zip-btn" class="btn btn-secondary" href="./releases.html">
+          📦 포터블 (.zip)
         </a>
         <a class="btn btn-secondary" href="./reviews.html">
           💬 사용자 후기 보기
@@ -596,9 +599,12 @@
             <li>AI Trade Bot 런처(`AITradeBot_start.exe`)로 실행하면 이후 업데이트가 자동 적용됩니다.</li>
           </ul>
         </div>
-        <div style="display:flex; flex-direction:column; gap:8px; min-width:210px;">
+        <div style="display:flex; flex-direction:column; gap:8px; min-width:220px;">
           <a id="card-dl-btn" class="btn btn-primary" href="./releases.html">
-            ⬇ 최신 버전 받기
+            ⬇ 설치 파일 받기 (.exe)
+          </a>
+          <a id="card-zip-btn" class="btn btn-secondary" href="./releases.html" style="font-size:13px; padding:10px 16px;">
+            📦 포터블 파일 받기 (.zip)
           </a>
           <a class="btn btn-secondary" href="./releases.html" style="font-size:13px; padding:9px 16px;">
             전체 릴리스 내역
@@ -685,7 +691,9 @@
       const dateEl = document.getElementById("ver-date");
       const heroMeta = document.getElementById("hero-meta");
       const heroBtn = document.getElementById("hero-dl-btn");
+      const heroZipBtn = document.getElementById("hero-zip-btn");
       const cardBtn = document.getElementById("card-dl-btn");
+      const cardZipBtn = document.getElementById("card-zip-btn");
       const logEl = document.getElementById("changelog");
 
       try {
@@ -706,21 +714,38 @@
 
         const instUrl = String(entry.installer_url || data.installer_url || "").trim();
         const zipUrl = String(entry.download_url || "").trim();
-        const rawUrl = (instUrl && !instUrl.includes("YOUR_ORG") && instUrl.startsWith("https://"))
-          ? instUrl
-          : zipUrl;
-        const safeUrl = rawUrl && !rawUrl.includes("YOUR_ORG") && rawUrl.startsWith("https://")
-          ? rawUrl
-          : RELEASES_PAGE;
-        heroBtn.href = safeUrl;
-        if (safeUrl === RELEASES_PAGE) {
+        const hasInstUrl = instUrl && !instUrl.includes("YOUR_ORG") && instUrl.startsWith("https://");
+        const hasZipUrl = zipUrl && !zipUrl.includes("YOUR_ORG") && zipUrl.startsWith("https://");
+
+        const safeInstUrl = hasInstUrl ? instUrl : RELEASES_PAGE;
+        const safeZipUrl = hasZipUrl ? zipUrl : RELEASES_PAGE;
+
+        heroBtn.href = safeInstUrl;
+        if (safeInstUrl === RELEASES_PAGE) {
           heroBtn.removeAttribute("target");
         }
-        cardBtn.href = safeUrl;
-        if (safeUrl === RELEASES_PAGE) {
+        if (heroZipBtn) {
+          heroZipBtn.href = safeZipUrl;
+          if (safeZipUrl === RELEASES_PAGE) {
+            heroZipBtn.removeAttribute("target");
+          }
+          heroZipBtn.style.display = hasZipUrl ? "" : "none";
+        }
+
+        cardBtn.href = safeInstUrl;
+        if (safeInstUrl === RELEASES_PAGE) {
           cardBtn.removeAttribute("target");
         }
-        cardBtn.textContent = `⬇ ${verTxt} 받기`;
+        cardBtn.textContent = `⬇ ${verTxt} 설치 파일 (.exe)`;
+
+        if (cardZipBtn) {
+          cardZipBtn.href = safeZipUrl;
+          if (safeZipUrl === RELEASES_PAGE) {
+            cardZipBtn.removeAttribute("target");
+          }
+          cardZipBtn.textContent = `📦 ${verTxt} 포터블 (.zip)`;
+          cardZipBtn.style.display = hasZipUrl ? "" : "none";
+        }
 
         if (Array.isArray(entry.changelog) && entry.changelog.length) {
           logEl.innerHTML = "";
@@ -733,7 +758,9 @@
       } catch (_err) {
         badge.textContent = "GitHub Releases";
         heroBtn.href = RELEASES_PAGE;
+        if (heroZipBtn) heroZipBtn.href = RELEASES_PAGE;
         cardBtn.href = RELEASES_PAGE;
+        if (cardZipBtn) cardZipBtn.href = RELEASES_PAGE;
       }
     }
 
