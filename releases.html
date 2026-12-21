@@ -157,6 +157,11 @@
       font-weight: 800;
     }
     .dl-btn:hover { background: var(--gold-hover); }
+    .dl-btn-portable {
+      background: #0891b2;
+      color: #ffffff;
+    }
+    .dl-btn-portable:hover { background: #06b6d4; }
     .dl-pending {
       display: inline-block;
       padding: 7px 14px;
@@ -250,7 +255,7 @@
             btns.push(`<a class="dl-btn" href="${escapeHtml(instUrl)}" target="_blank" rel="noopener">⬇ v${escapeHtml(ver)} 설치 파일 (.exe)</a>`);
           }
           if (hasZipUrl) {
-            btns.push(`<a class="dl-btn" style="background:#1e293b; color:#e2e8f0; border:1px solid #334155;" href="${escapeHtml(zipUrl)}" target="_blank" rel="noopener">📦 v${escapeHtml(ver)} 무설치판 (.zip)</a>`);
+            btns.push(`<a class="dl-btn dl-btn-portable" href="${escapeHtml(zipUrl)}" target="_blank" rel="noopener">📦 v${escapeHtml(ver)} 무설치판 (.zip)</a>`);
           }
           const dlHtml = btns.length
             ? `<div style="display:flex; flex-wrap:wrap; gap:8px;">${btns.join("")}</div>`
