@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>요금제 · AI Trade Bot</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <script>
+    (function () {
+      try {
+        const raw = localStorage.getItem("aitradebot_web_session");
+        const s = raw ? JSON.parse(raw) : null;
+        const ok = Boolean(
+          s &&
+          s.access_token &&
+          s.user_id &&
+          String(s.email || "").trim().toLowerCase() === "dunjibang@gmail.com"
+        );
+        if (!ok) {
+          alert("요금제 페이지는 현재 준비중입니다.");
+          location.replace("./");
+        }
+      } catch (_e) {
+        location.replace("./");
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #0b1016;
+      --card: #111822;
+      --line: #223041;
+      --text: #e2e8f0;
+      --sub: #94a3b8;
+      --accent: #f7a600;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Malgun Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .wrap {
+      width: min(1080px, 100% - 32px);
+      margin: 0 auto;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 16, 22, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 60px;
+      gap: 12px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: #f7a600;
+    }
+    .nav-beta-link {
+      color: #f7a600 !important;
+      font-weight: 700;
+      padding: 4px 10px;
+      border: 1px solid rgba(247, 166, 0, 0.45);
+      border-radius: 999px;
+      background: rgba(247, 166, 0, 0.1);
+    }
+    .nav-beta-link:hover {
+      background: rgba(247, 166, 0, 0.22);
+      border-color: rgba(247, 166, 0, 0.8);
+      color: #ffd066 !important;
+    }
+    main {
+      flex: 1;
+      padding: 44px 0 56px;
+    }
+    .page-head {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .page-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f7a600;
+      border: 1px solid rgba(247, 166, 0, 0.4);
+      background: rgba(247, 166, 0, 0.1);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .page-head h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+    .page-head p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--sub);
+    }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+    @media (max-width: 960px) {
+      .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .pricing-grid { grid-template-columns: 1fr; }
+    }
+    .plan-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px 20px;
+    }
+    .plan-card.popular {
+      border-color: rgba(247, 166, 0, 0.65);
+      background: linear-gradient(180deg, rgba(247, 166, 0, 0.08), rgba(17, 24, 34, 0.96) 36%);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+    .plan-badge {
+      position: absolute;
+      top: -11px;
+      right: 16px;
+      background: #f7a600;
+      color: #111827;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .plan-code {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #f7a600;
+    }
+    .plan-name {
+      margin: 4px 0 12px;
+      font-size: 20px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .plan-price {
+      font-size: 28px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+    .plan-price span {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sub);
+      margin-left: 2px;
+    }
+    .plan-limit {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #38bdf8;
+      margin: 8px 0 16px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      word-break: keep-all;
+    }
+    .plan-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 13px;
+      color: #cbd5e1;
+      word-break: keep-all;
+    }
+    .plan-list li::before {
+      content: "✓ ";
+      color: #22c55e;
+      font-weight: 800;
+    }
+    .plan-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      border: 1px solid #334155;
+      background: rgba(30, 41, 59, 0.78);
+      color: #e2e8f0;
+      word-break: keep-all;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .plan-btn:hover {
+      background: rgba(51, 65, 85, 0.92);
+      border-color: #64748b;
+    }
+    .pricing-note {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--sub);
+      word-break: keep-all;
+    }
+    footer.wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 24px 0 36px;
+      border-top: 1px solid var(--line);
+      color: var(--sub);
+      font-size: 12.5px;
+    }
+    .footer-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12.5px;
+    }
+    .footer-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+    }
+    .footer-links a:hover { color: #f7a600; }
+    .footer-links button {
+      background: none;
+      border: none;
+      padding: 0;
+      color: #cbd5e1;
+      font: inherit;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .footer-links button:hover { color: #f7a600; }
+    .footer-biz {
+      font-size: 11.5px;
+      line-height: 1.65;
+      color: #64748b;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      padding-top: 12px;
+    }
+    .legal-modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(2, 6, 23, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .legal-modal-bg.open { display: flex; }
+    .legal-modal {
+      width: min(680px, 100%);
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .legal-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .legal-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .legal-tab {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .legal-tab.active {
+      background: #f7a600;
+      border-color: #f7a600;
+      color: #111827;
+    }
+    .legal-close {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .legal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #cbd5e1;
+    }
+    .legal-body h4 {
+      margin: 14px 0 6px;
+      font-size: 13.5px;
+      color: #f8fafc;
+    }
+    .legal-body h4:first-child { margin-top: 0; }
+    .legal-body p, .legal-body li { margin: 4px 0; }
+    .legal-body ul { padding-left: 18px; margin: 4px 0 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="logo" href="./"><img src="./logo.png" alt="AI Trade Bot" width="26" height="26" style="display:block;border-radius:5px;" />AI Trade Bot</a>
+      <nav class="nav-links">
+        <a href="./#features">주요 기능</a>
+        <a href="./pricing.html" class="active">요금제</a>
+        <a href="./#download">다운로드</a>
+        <a href="./reviews.html">전체 후기</a>
+        <a href="./beta.html" class="nav-beta-link">베타 테스터</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <div class="page-pill">월간 구독 · 전 기능 오픈</div>
+      <h1>AI Trade Bot 요금제</h1>
+      <p>모든 유료 등급에서 핵심 기능을 동일하게 제공하며, 1일 실전 자동 진입 한도와 PC·계좌 수만 구분합니다.</p>
+    </div>
+
+    <div class="pricing-grid">
+      <div class="plan-card">
+        <div class="plan-code">FREE</div>
+        <div class="plan-name">프리 (무료)</div>
+        <div class="plan-price">₩0<span>/월</span></div>
+        <div class="plan-limit">모의투자 무제한 · 실전 자동매매 불가</div>
+        <ul class="plan-list">
+          <li>전 기능 체험 (모의투자 전용)</li>
+          <li>실전 차트 조회 · 수동 주문 보조</li>
+          <li>동시 접속 1PC · 모의 1계좌</li>
+        </ul>
+        <a class="plan-btn" href="./#download">무료로 시작하기</a>
+      </div>
+
+      <div class="plan-card">
+        <div class="plan-code">LITE</div>
+        <div class="plan-name">라이트</div>
+        <div class="plan-price">₩39,000<span>/월</span></div>
+        <div class="plan-limit">1일 자동 진입 한도 500 USDT</div>
+        <ul class="plan-list">
+          <li>전 기능 오픈 (AI 검수 · 고래 수급 포함)</li>
+          <li>현물 · 선물 통합 한도 (모의투자 무제한)</li>
+          <li>동시 접속 1PC · 연결 1계좌</li>
+        </ul>
+        <a class="plan-btn" href="./beta.html">정기결제 오픈 예정 (베타 신청)</a>
+      </div>
+
+      <div class="plan-card popular">
+        <span class="plan-badge">추천</span>
+        <div class="plan-code">PRO</div>
+        <div class="plan-name">프로</div>
+        <div class="plan-price">₩89,000<span>/월</span></div>
+        <div class="plan-limit">1일 자동 진입 한도 3,000 USDT</div>
+        <ul class="plan-list">
+          <li>전 기능 오픈 (AI 검수 · 고래 수급 포함)</li>
+          <li>현물 · 선물 통합 한도 (모의투자 무제한)</li>
+          <li>동시 접속 1PC · 연결 1계좌</li>
+        </ul>
+        <a class="plan-btn" href="./beta.html">정기결제 오픈 예정 (베타 신청)</a>
+      </div>
+
+      <div class="plan-card">
+        <div class="plan-code">VIP</div>
+        <div class="plan-name">VIP</div>
+        <div class="plan-price">₩179,000<span>/월</span></div>
+        <div class="plan-limit">1일 자동 진입 한도 무제한</div>
+        <ul class="plan-list">
+          <li>전 기능 오픈 · 실전 진입 한도 무제한</li>
+          <li>동시 접속 3PC · 연결 최대 3계좌</li>
+          <li>신기능 선공개 · 우선 지원</li>
+        </ul>
+        <a class="plan-btn" href="./beta.html">정기결제 오픈 예정 (베타 신청)</a>
+      </div>
+    </div>
+
+    <div class="pricing-note">
+      ※ <strong>1일 자동 진입 한도 기준:</strong> 실전 현물 자동 매수금 + 선물 자동 투입 증거금 통합 합계(레버리지 미반영) 기준입니다. 구독 후 첫 실전 자동 진입 시각을 기준으로 24시간마다 누적액이 0으로 초기화되며, 미사용분은 다음 날로 이월되지 않습니다. 모의투자(Demo)·수동 주문·청산(TP/SL/부분 청산)은 한도에서 제외됩니다.<br />
+      ※ <strong>동시 접속(1PC) 안내:</strong> 집·사무실 등 여러 PC에서 번갈아 로그인해 사용하는 것은 가능하며, 동시 실행은 VIP(최대 3PC)에서 지원합니다.<br />
+      ※ 본 프로그램은 투자 보조 및 자동매매 실행 도구이며 수익을 보장하지 않습니다. 거래 및 손실에 대한 최종 책임은 이용자 본인에게 있습니다.<br />
+      ※ 카드 정기결제 연동 준비 중이며, 오픈 전까지는 베타 테스터 신청을 통해 먼저 체험하실 수 있습니다.
+    </div>
+  </main>
+
+  <footer class="wrap">
+    <div class="footer-top">
+      <div>© AI Trade Bot (둔지방). All rights reserved.</div>
+      <div class="footer-links">
+        <a href="./">홈</a>
+        <a href="./beta.html">베타 테스터 모집</a>
+        <a href="./reviews.html">전체 후기</a>
+        <a href="./releases.html">릴리스 내역</a>
+        <button type="button" data-legal-open="terms">이용약관</button>
+        <button type="button" data-legal-open="privacy">개인정보처리방침</button>
+        <button type="button" data-legal-open="refund">환불 규정</button>
+      </div>
+    </div>
+    <div class="footer-biz">
+      상호: 둔지방 · 대표자: 강희자 · 사업자등록번호: 114-04-94391 · 통신판매업 신고번호: 제 2014-5230084-30-2-00014 호<br />
+      사업장 소재지: 경상북도 예천군 용문면 용문사길 171-13 · 서비스명: AI Trade Bot (aitradebot.kr) · 문의: 홈페이지 내 피드백/버그 신고 또는 추후 고객센터 이메일 표기 예정
+    </div>
+  </footer>
+
+  <div class="legal-modal-bg" id="legal-modal-bg" role="dialog" aria-modal="true" aria-label="약관 및 정책 안내">
+    <div class="legal-modal">
+      <div class="legal-modal-head">
+        <div class="legal-tabs">
+          <button type="button" class="legal-tab active" data-legal-tab="terms">이용약관</button>
+          <button type="button" class="legal-tab" data-legal-tab="privacy">개인정보처리방침</button>
+          <button type="button" class="legal-tab" data-legal-tab="refund">환불 규정</button>
+        </div>
+        <button type="button" class="legal-close" id="legal-close" aria-label="닫기">&times;</button>
+      </div>
+      <div class="legal-body" id="legal-body-terms">
+        <h4>제1조 (서비스의 성격)</h4>
+        <p>AI Trade Bot(이하 "서비스")은 이용자가 선택한 거래소 API를 통해 차트 분석·수급 정보·수동 및 자동 주문 실행을 보조하는 Windows용 소프트웨어입니다. 본 서비스는 투자자문·일임 서비스가 아니며, 수익을 보장하지 않습니다.</p>
+        <h4>제2조 (이용 책임 및 유의사항)</h4>
+        <p>가상자산 거래는 원금 손실 위험이 수반됩니다. API 키 관리, 매매 설정, 주문 실행 및 그에 따른 손익의 모든 책임은 이용자 본인에게 있습니다.</p>
+        <h4>제3조 (계정 및 이용 한도)</h4>
+        <ul>
+          <li>FREE·LITE·PRO 등급은 동시 접속 1PC·연결 1계좌, VIP 등급은 동시 접속 3PC·최대 3계좌까지 이용할 수 있습니다.</li>
+          <li>실전 자동 진입 한도는 현물 자동 매수금과 선물 투입 증거금의 통합 합계 기준이며, 첫 실전 자동 진입 시각 기준 24시간마다 0으로 초기화됩니다(미사용분 이월 없음).</li>
+          <li>타인에게 계정을 공유·양도하거나 한도 우회·비정상 접근을 시도하는 경우 이용이 제한될 수 있습니다.</li>
+        </ul>
+      </div>
+      <div class="legal-body" id="legal-body-privacy" style="display:none;">
+        <h4>1. 수집하는 개인정보 항목</h4>
+        <ul>
+          <li>회원가입·로그인: 이메일, 닉네임, 접속 기기 식별자(HWID), 기기명</li>
+          <li>유료 구독·결제 시: 결제 상태, 주문번호, 구독 등급 및 만료일, PG사 빌링키 참조값(카드 원본 번호·CVC는 저장하지 않음)</li>
+          <li>피드백·버그 제보 시: 작성 내용, 앱 버전, 선택 첨부 로그(API 키 마스킹 처리)</li>
+        </ul>
+        <h4>2. 이용 목적</h4>
+        <p>회원 인증, 단일/다중 세션 관리, 구독 등급 및 1일 자동 진입 한도 확인, 고객 문의 대응, 서비스 개선</p>
+        <h4>3. 보유 기간 및 파기</h4>
+        <p>회원 탈퇴 시 계정 및 프로필 정보는 즉시 영구 삭제됩니다. 단, 전자상거래 등 관련 법령에 따라 보존이 필요한 결제·계약 기록은 법정 기간 동안 보관 후 파기합니다.</p>
+      </div>
+      <div class="legal-body" id="legal-body-refund" style="display:none;">
+        <h4>1. 정기결제 및 해지</h4>
+        <p>월간 정기결제는 해지 신청 시 다음 결제일부터 자동 청구가 중단되며, 이미 결제된 당월 이용 기간 만료일까지는 정상 이용할 수 있습니다.</p>
+        <h4>2. 청약철회 및 환불 기준</h4>
+        <ul>
+          <li><strong>미사용 결제 건:</strong> 결제일로부터 7일 이내에 유료 기능(실전 자동 진입 등)을 사용하지 않은 경우 전액 환불됩니다.</li>
+          <li><strong>사용 개시 후:</strong> 소프트웨어 및 디지털 콘텐츠 특성상 유료 기능 사용이 개시된 경우, 결제금액에서 이용 기간(일할 기준) 및 결제 수수료 등 정당한 공제액을 제외한 잔여 금액 또는 전자상거래법에 따른 기준으로 환불을 안내합니다.</li>
+          <li><strong>중복 결제·서비스 장애:</strong> 회사 귀책 사유로 인한 중복 결제 또는 장기간의 정상 이용 불가 시 확인 후 환불 또는 기간 연장으로 보상합니다.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const bg = document.getElementById("legal-modal-bg");
+      const closeBtn = document.getElementById("legal-close");
+      if (!bg) return;
+      const tabs = bg.querySelectorAll("[data-legal-tab]");
+      const bodies = {
+        terms: document.getElementById("legal-body-terms"),
+        privacy: document.getElementById("legal-body-privacy"),
+        refund: document.getElementById("legal-body-refund"),
+      };
+      function selectTab(key) {
+        tabs.forEach(t => t.classList.toggle("active", t.dataset.legalTab === key));
+        Object.keys(bodies).forEach(k => {
+          if (bodies[k]) bodies[k].style.display = (k === key) ? "block" : "none";
+        });
+      }
+      function openModal(key) {
+        selectTab(key || "terms");
+        bg.classList.add("open");
+      }
+      function closeModal() {
+        bg.classList.remove("open");
+      }
+      document.querySelectorAll("[data-legal-open]").forEach(btn => {
+        btn.addEventListener("click", () => openModal(btn.dataset.legalOpen));
+      });
+      tabs.forEach(t => t.addEventListener("click", () => selectTab(t.dataset.legalTab)));
+      if (closeBtn) closeBtn.addEventListener("click", closeModal);
+      bg.addEventListener("click", (e) => { if (e.target === bg) closeModal(); });
+      window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+    })();
+  </script>
+</body>
+</html>

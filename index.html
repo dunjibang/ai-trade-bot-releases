@@ -934,7 +934,7 @@
       <a class="logo" href="./"><img src="./logo.png" alt="AI Trade Bot" width="26" height="26" style="display:block;border-radius:5px;" />AI Trade Bot</a>
       <nav class="nav-links" style="display:flex;align-items:center;gap:14px;">
         <a href="#features">주요 기능</a>
-        <a href="#pricing">요금제</a>
+        <a href="./pricing.html" id="nav-pricing-link">요금제</a>
         <a href="#download">다운로드</a>
         <a href="./reviews.html">전체 후기</a>
         <a href="./beta.html" class="nav-beta-link">베타 테스터</a>
@@ -1153,69 +1153,6 @@
             <p>정밀한 차트 분석과 시장 흐름 파악에 더해 진입 직전 AI가 한 번 더 걸러주는 2차 검수를 거쳐 무리한 진입을 사전에 막고 손실 위험을 줄여줍니다.</p>
           </div>
         </div>
-      </div>
-    </section>
-    <section class="section" id="pricing">
-      <h2 class="section-title">요금제</h2>
-      <p class="section-sub">모든 유료 등급에서 핵심 기능을 동일하게 제공하며, 1일 실전 자동 진입 한도와 PC·계좌 수만 구분합니다.</p>
-      <div class="pricing-grid">
-        <div class="plan-card">
-          <div class="plan-code">FREE</div>
-          <div class="plan-name">프리 (무료)</div>
-          <div class="plan-price">₩0<span>/월</span></div>
-          <div class="plan-limit">모의투자 무제한 · 실전 자동매매 불가</div>
-          <ul class="plan-list">
-            <li>전 기능 체험 (모의투자 전용)</li>
-            <li>실전 차트 조회 · 수동 주문 보조</li>
-            <li>동시 접속 1PC · 모의 1계좌</li>
-          </ul>
-          <a class="plan-btn" href="#download">무료로 시작하기</a>
-        </div>
-
-        <div class="plan-card">
-          <div class="plan-code">LITE</div>
-          <div class="plan-name">라이트</div>
-          <div class="plan-price">₩39,000<span>/월</span></div>
-          <div class="plan-limit">1일 자동 진입 한도 500 USDT</div>
-          <ul class="plan-list">
-            <li>전 기능 오픈 (AI 검수 · 고래 수급 포함)</li>
-            <li>현물 · 선물 통합 한도 (모의투자 무제한)</li>
-            <li>동시 접속 1PC · 연결 1계좌</li>
-          </ul>
-          <a class="plan-btn" href="./beta.html">정기결제 오픈 예정 (베타 신청)</a>
-        </div>
-
-        <div class="plan-card popular">
-          <span class="plan-badge">추천</span>
-          <div class="plan-code">PRO</div>
-          <div class="plan-name">프로</div>
-          <div class="plan-price">₩89,000<span>/월</span></div>
-          <div class="plan-limit">1일 자동 진입 한도 3,000 USDT</div>
-          <ul class="plan-list">
-            <li>전 기능 오픈 (AI 검수 · 고래 수급 포함)</li>
-            <li>현물 · 선물 통합 한도 (모의투자 무제한)</li>
-            <li>동시 접속 1PC · 연결 1계좌</li>
-          </ul>
-          <a class="plan-btn" href="./beta.html">정기결제 오픈 예정 (베타 신청)</a>
-        </div>
-
-        <div class="plan-card">
-          <div class="plan-code">VIP</div>
-          <div class="plan-name">VIP</div>
-          <div class="plan-price">₩179,000<span>/월</span></div>
-          <div class="plan-limit">1일 자동 진입 한도 무제한</div>
-          <ul class="plan-list">
-            <li>전 기능 오픈 · 실전 진입 한도 무제한</li>
-            <li>동시 접속 3PC · 연결 최대 3계좌</li>
-            <li>신기능 선공개 · 우선 지원</li>
-          </ul>
-          <a class="plan-btn" href="./beta.html">정기결제 오픈 예정 (베타 신청)</a>
-        </div>
-      </div>
-      <div class="pricing-note">
-        ※ <strong>1일 자동 진입 한도 기준:</strong> 실전 현물 자동 매수금 + 선물 자동 투입 증거금 통합 합계(레버리지 미반영) 기준입니다. 구독 후 첫 실전 자동 진입 시각을 기준으로 24시간마다 누적액이 0으로 초기화되며 미사용분은 다음 날로 이월되지 않습니다. 모의투자(Demo)·수동 주문·청산(TP/SL/부분 청산)은 한도에서 제외됩니다.<br />
-        ※ 본 프로그램은 투자 보조 및 자동매매 실행 도구이며 수익을 보장하지 않습니다. 거래 및 손실에 대한 최종 책임은 이용자 본인에게 있습니다.<br />
-        ※ 카드 정기결제 연동 준비 중이며, 오픈 전까지는 베타 테스터 신청을 통해 먼저 체험하실 수 있습니다.
       </div>
     </section>
   </main>
@@ -1768,6 +1705,50 @@
           else localStorage.removeItem(SESSION_KEY);
         } catch (_e) {}
         syncUI();
+      }
+
+      function isPricingAllowed() {
+        const s = getSession();
+        return Boolean(
+          s &&
+          s.access_token &&
+          s.user_id &&
+          String(s.email || "").trim().toLowerCase() === "dunjibang@gmail.com"
+        );
+      }
+
+      const navPricingLink = document.getElementById("nav-pricing-link");
+      if (navPricingLink) {
+        navPricingLink.addEventListener("click", (e) => {
+          if (!isPricingAllowed()) {
+            e.preventDefault();
+            showPricingPrepPopup();
+          }
+        });
+      }
+
+      function showPricingPrepPopup() {
+        let bg = document.getElementById("pricing-prep-bg");
+        if (!bg) {
+          bg = document.createElement("div");
+          bg.id = "pricing-prep-bg";
+          bg.style.cssText = "position:fixed;inset:0;z-index:120;background:rgba(2,6,23,0.75);display:flex;align-items:center;justify-content:center;padding:20px;";
+          bg.innerHTML = `
+            <div style="width:min(340px,100%);background:#111827;border:1px solid #334155;border-radius:14px;padding:24px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.5);">
+              <div style="font-size:28px;margin-bottom:8px;">🚧</div>
+              <div style="font-size:17px;font-weight:800;color:#f8fafc;margin-bottom:6px;">준비중입니다</div>
+              <div style="font-size:13px;color:#94a3b8;line-height:1.5;margin-bottom:18px;">요금제 및 정기결제 페이지는 현재 준비중입니다.<br />오픈 전까지 무료 베타로 먼저 체험해 보세요.</div>
+              <button type="button" id="pricing-prep-close" style="padding:9px 24px;border-radius:8px;border:none;background:#f7a600;color:#111827;font-size:13px;font-weight:800;cursor:pointer;">확인</button>
+            </div>
+          `;
+          document.body.appendChild(bg);
+          bg.addEventListener("click", (ev) => {
+            if (ev.target === bg || ev.target.id === "pricing-prep-close") {
+              bg.style.display = "none";
+            }
+          });
+        }
+        bg.style.display = "flex";
       }
 
       function syncUI() {
