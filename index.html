@@ -271,87 +271,60 @@
       margin: 0 0 12px;
     }
     .feature-shot-wrap {
-      max-width: 500px;
-      margin: 18px auto 26px;
-      text-align: center;
+      width: 100%;
+      margin: 18px 0 26px;
     }
     .feature-shot-frame {
       position: relative;
-      border-radius: 12px;
+      width: 100%;
       overflow: hidden;
-      border: 1px solid var(--border);
-      background: #0d131b;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
-      aspect-ratio: 16 / 10;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+      mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
     }
     .feature-shot-track {
       display: flex;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      align-items: center;
+      gap: 16px;
+      width: max-content;
+      animation: shot-marquee 58s linear infinite;
       will-change: transform;
     }
+    .feature-shot-wrap:hover .feature-shot-track {
+      animation-play-state: paused;
+    }
     .feature-shot-slide {
-      flex: 0 0 100%;
-      width: 100%;
-      height: 100%;
+      flex: 0 0 auto;
+      height: 230px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 6px;
     }
     .feature-shot-slide img {
-      max-width: 100%;
-      max-height: 100%;
+      height: 100%;
       width: auto;
-      height: auto;
+      max-width: none;
       object-fit: contain;
-      border-radius: 6px;
+      border-radius: 8px;
       display: block;
       user-select: none;
       -webkit-user-drag: none;
     }
-    .shot-nav {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 28px;
-      height: 28px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(15, 23, 42, 0.72);
-      color: #e2e8f0;
-      font-size: 16px;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      opacity: 0.72;
-      transition: opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-      z-index: 2;
-      padding: 0;
+    @keyframes shot-marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
     }
-    .shot-nav:hover {
-      opacity: 1;
-      border-color: var(--gold);
-      color: var(--gold);
+    @media (max-width: 640px) {
+      .feature-shot-slide { height: 160px; }
+      .feature-shot-track { gap: 10px; animation-duration: 46s; }
     }
-    .shot-prev { left: 8px; }
-    .shot-next { right: 8px; }
     .feature-shot-cap {
-      margin-top: 9px;
+      margin-top: 8px;
       font-size: 12px;
       color: var(--sub);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-    .shot-count {
-      color: var(--gold);
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
+      text-align: center;
     }
     .notice {
       background: rgba(247, 166, 0, 0.08);
@@ -765,99 +738,24 @@
       <p class="section-sub">실전 매매부터 글로벌 고래 추적, 자금 이동, AI 리스크 검수까지 하나의 프로그램에 담았습니다.</p>
       <figure class="feature-shot-wrap" id="feature-shot-wrap">
         <div class="feature-shot-frame">
-          <button type="button" class="shot-nav shot-prev" id="shot-prev" aria-label="이전 화면">‹</button>
           <div class="feature-shot-track" id="feature-shot-track"></div>
-          <button type="button" class="shot-nav shot-next" id="shot-next" aria-label="다음 화면">›</button>
         </div>
-        <figcaption class="feature-shot-cap">
-          <span>프로그램 주요 실행 화면</span>
-          <span class="shot-count" id="shot-count">1 / 15</span>
-        </figcaption>
       </figure>
       <script>
         (function () {
           const track = document.getElementById("feature-shot-track");
-          const wrap = document.getElementById("feature-shot-wrap");
-          const countEl = document.getElementById("shot-count");
-          const prevBtn = document.getElementById("shot-prev");
-          const nextBtn = document.getElementById("shot-next");
           if (!track) return;
-
           const TOTAL = 15;
           const files = [];
           for (let i = 1; i <= TOTAL; i++) {
-            const num = String(i).padStart(2, "0");
-            files.push(`./image/title/aitradebot_${num}.png`);
+            files.push(`./image/title/aitradebot_${String(i).padStart(2, "0")}.png`);
           }
-          // 끝에서 처음으로 매끄럽게 우→좌 루프되도록 첫 장 복제 추가
-          const loopFiles = files.concat(files[0]);
+          // 끊김 없는 무한 우→좌 흐름을 위해 1~15 세트를 두 번 이어 붙임
+          const loopFiles = files.concat(files);
           track.innerHTML = loopFiles.map((src, i) => {
-            const label = i < TOTAL ? i + 1 : 1;
-            return `<div class="feature-shot-slide"><img src="${src}" alt="AI Trade Bot 실행 화면 ${label}" loading="${i < 2 ? "eager" : "lazy"}" /></div>`;
+            const label = (i % TOTAL) + 1;
+            return `<div class="feature-shot-slide"><img src="${src}" alt="AI Trade Bot 실행 화면 ${label}" loading="${i < 6 ? "eager" : "lazy"}" /></div>`;
           }).join("");
-
-          let idx = 0;
-          let timer = null;
-          let sliding = false;
-
-          function updateCount() {
-            if (countEl) countEl.textContent = `${(idx % TOTAL) + 1} / ${TOTAL}`;
-          }
-
-          function goTo(nextIdx, animate = true) {
-            track.style.transition = animate ? "transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)" : "none";
-            idx = nextIdx;
-            track.style.transform = `translateX(-${idx * 100}%)`;
-            updateCount();
-          }
-
-          function next() {
-            if (sliding) return;
-            sliding = true;
-            goTo(idx + 1, true);
-          }
-
-          function prev() {
-            if (sliding) return;
-            sliding = true;
-            if (idx <= 0) {
-              goTo(TOTAL, false);
-              void track.offsetWidth;
-            }
-            goTo(idx - 1, true);
-          }
-
-          track.addEventListener("transitionend", () => {
-            if (idx >= TOTAL) {
-              goTo(0, false);
-            }
-            sliding = false;
-          });
-
-          function start() {
-            stop();
-            timer = setInterval(next, 3200);
-          }
-
-          function stop() {
-            if (timer) {
-              clearInterval(timer);
-              timer = null;
-            }
-          }
-
-          if (nextBtn) nextBtn.addEventListener("click", () => { next(); start(); });
-          if (prevBtn) prevBtn.addEventListener("click", () => { prev(); start(); });
-          if (wrap) {
-            wrap.addEventListener("mouseenter", stop);
-            wrap.addEventListener("mouseleave", start);
-          }
-          document.addEventListener("visibilitychange", () => {
-            if (document.hidden) stop();
-            else start();
-          });
-
-          start();
         })();
       </script>
       <div class="grid">
