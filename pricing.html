@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>요금제 · AI Trade Bot</title>
   <link rel="icon" type="image/png" href="./logo.png" />
+  <script src="https://cdn.portone.io/v2/browser-sdk.js"></script>
   <script>
     (function () {
       try {
@@ -395,6 +396,8 @@
       <p>무료(모의)부터 유료(실전)까지 <strong>자동 주문(자동 진입·자동 청산) · AI 검수 · 고래 수급</strong> 핵심 기능을 동일하게 제공하며, 1일 실전 자동 진입 한도와 PC·계좌 수만 구분합니다.</p>
     </div>
 
+    <div id="billing-status" style="display:none;margin:0 0 18px;padding:12px 16px;border-radius:12px;border:1px solid #334155;background:#111822;font-size:13.5px;line-height:1.5;"></div>
+
     <div class="pricing-grid">
       <div class="plan-card">
         <div class="plan-code">FREE</div>
@@ -420,7 +423,7 @@
           <li>현물·선물 통합 한도 (모의 자동매매 무제한)</li>
           <li>동시 접속 1PC · 연결 1계좌</li>
         </ul>
-        <a class="plan-btn" href="./beta.html">정기결제 오픈 예정 (베타 신청)</a>
+        <button type="button" class="plan-btn" data-subscribe-tier="LITE">LITE 테스트 정기결제</button>
       </div>
 
       <div class="plan-card popular">
@@ -435,7 +438,7 @@
           <li>현물·선물 통합 한도 (모의 자동매매 무제한)</li>
           <li>동시 접속 1PC · 연결 1계좌</li>
         </ul>
-        <a class="plan-btn" href="./beta.html">정기결제 오픈 예정 (베타 신청)</a>
+        <button type="button" class="plan-btn" data-subscribe-tier="PRO">PRO 테스트 정기결제</button>
       </div>
 
       <div class="plan-card">
@@ -449,7 +452,7 @@
           <li>동시 접속 3PC · 연결 최대 3계좌</li>
           <li>신기능 선공개 · 우선 지원</li>
         </ul>
-        <a class="plan-btn" href="./beta.html">정기결제 오픈 예정 (베타 신청)</a>
+        <button type="button" class="plan-btn" data-subscribe-tier="VIP">VIP 테스트 정기결제</button>
       </div>
     </div>
 
@@ -559,6 +562,93 @@
       bg.addEventListener("click", (e) => { if (e.target === bg) closeModal(); });
       window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
     })();
+
+(function () {
+      const PORTONE_STORE_ID = "store-644bfbc3-b7c5-4655-ac16-5090ac3df18e";
+      const PORTONE_CHANNEL_KEY = "channel-key-e0b12d7b-d067-478a-bd2b-ae64aa10087f";
+      const BILLING_FN_URL = "https://bclefyukusfssatjbkdl.supabase.co/functions/v1/portone-billing";
+      const SESSION_KEY = "aitradebot_web_session";
+      const statusEl = document.getElementById("billing-status");
+
+      function showStatus(msg, tone) {
+        if (!statusEl) return;
+        statusEl.style.display = "block";
+        statusEl.style.borderColor = tone === "ok" ? "#22c55e" : tone === "err" ? "#ef4444" : "#f7a600";
+        statusEl.style.color = tone === "ok" ? "#86efac" : tone === "err" ? "#fca5a5" : "#fde68a";
+        statusEl.textContent = msg;
+      }
+
+      async function startSubscribe(tier, btn) {
+        const raw = localStorage.getItem(SESSION_KEY);
+        const sess = raw ? JSON.parse(raw) : null;
+        if (!sess || !sess.access_token || !sess.user_id) {
+          showStatus("먼저 홈페이지에서 로그인한 뒤 결제를 진행해 주세요.", "err");
+          return;
+        }
+        if (typeof window.PortOne === "undefined" || !window.PortOne.requestIssueBillingKey) {
+          showStatus("포트원 결제 SDK를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.", "err");
+          return;
+        }
+
+        const origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "카드 등록창 여는 중...";
+        try {
+          const issueResp = await window.PortOne.requestIssueBillingKey({
+            storeId: PORTONE_STORE_ID,
+            channelKey: PORTONE_CHANNEL_KEY,
+            billingKeyMethod: "CARD",
+            issueId: "bill_" + tier.toLowerCase() + "_" + Date.now(),
+            issueName: "AI Trade Bot " + tier + " 월간 정기결제 (테스트)",
+            customer: {
+              customerId: sess.user_id,
+              fullName: sess.nickname || String(sess.email || "").split("@")[0] || "회원",
+              email: sess.email || "",
+            },
+          });
+
+          if (!issueResp || issueResp.code != null || !issueResp.billingKey) {
+            const errMsg = (issueResp && (issueResp.message || issueResp.pgMessage)) || "카드 등록이 취소되었거나 실패했습니다.";
+            showStatus("결제 취소/오류: " + errMsg, "err");
+            return;
+          }
+
+          showStatus("빌링키 발급 완료! 테스트 첫 결제 승인 및 등급 반영 중...", "info");
+          btn.textContent = "결제 승인 중...";
+          const fnResp = await fetch(BILLING_FN_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + sess.access_token,
+            },
+            body: JSON.stringify({
+              action: "issue_and_charge",
+              tier: tier,
+              billingKey: issueResp.billingKey,
+            }),
+          });
+          const data = await fnResp.json().catch(() => ({}));
+          if (!fnResp.ok || !data.ok) {
+            showStatus("승인 실패: " + (data.error || ("HTTP " + fnResp.status)), "err");
+            return;
+          }
+          const expDate = String(data.tier_expires_at || "").slice(0, 10);
+          showStatus("테스트 결제 완료! " + data.tier + " 등급 반영 (만료일: " + expDate + ", 결제금액: ₩" + Number(data.amount_krw).toLocaleString("ko-KR") + ")", "ok");
+        } catch (err) {
+          showStatus("오류: " + (err && err.message ? err.message : String(err)), "err");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      }
+
+      document.querySelectorAll("[data-subscribe-tier]").forEach(btn => {
+        btn.style.cursor = "pointer";
+        btn.style.width = "100%";
+        btn.addEventListener("click", () => startSubscribe(btn.dataset.subscribeTier, btn));
+      });
+    })();
+
   </script>
 </body>
 </html>
