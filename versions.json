@@ -8,8 +8,8 @@
       "released_at": "2026-12-21",
       "installer_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.2/AITradeBot-Setup-1.0.2.exe",
       "download_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.2/AITradeBot-1.0.2.zip",
-      "sha256": "ba5920501f5ef00d74c4fba3ce9720f49fc63b475d59d855b1c7c9b155c06dcd",
-      "size_mb": 61.02,
+      "sha256": "ea9ab694710801623cb910e45fceda66134f14b30589174688e142812e5af112",
+      "size_mb": 61.03,
       "rollback_allowed": true,
       "changelog": [
         "물량 동반 급등·급락([11]) 고래 필터 최우선 통과 및 종목 자체 선물 거래대금 비중 기준 적용",
