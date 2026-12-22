@@ -271,6 +271,7 @@
       margin: 0 0 12px;
     }
     .feature-shot-wrap {
+      position: relative;
       width: 100%;
       margin: 18px 0 26px;
     }
@@ -289,7 +290,7 @@
       align-items: center;
       gap: 16px;
       width: max-content;
-      animation: shot-marquee 58s linear infinite;
+      animation: shot-marquee 90s linear infinite;
       will-change: transform;
     }
     .feature-shot-wrap:hover .feature-shot-track {
@@ -311,6 +312,48 @@
       display: block;
       user-select: none;
       -webkit-user-drag: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .feature-shot-slide:hover img {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+    }
+    .shot-tooltip {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 30;
+      max-width: 280px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(247, 166, 0, 0.45);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      color: #f8fafc;
+      font-size: 12.5px;
+      line-height: 1.45;
+      text-align: center;
+      white-space: normal;
+      word-break: keep-all;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, calc(-100% - 10px));
+      transition: opacity 0.16s ease;
+    }
+    .shot-tooltip.show {
+      opacity: 1;
+    }
+    .shot-tooltip::after {
+      content: "";
+      position: absolute;
+      left: var(--arrow-x, 50%);
+      bottom: -6px;
+      width: 10px;
+      height: 10px;
+      background: rgba(15, 23, 42, 0.96);
+      border-right: 1px solid rgba(247, 166, 0, 0.45);
+      border-bottom: 1px solid rgba(247, 166, 0, 0.45);
+      transform: translateX(-50%) rotate(45deg);
     }
     @keyframes shot-marquee {
       0% { transform: translateX(0); }
@@ -318,7 +361,7 @@
     }
     @media (max-width: 640px) {
       .feature-shot-slide { height: 160px; }
-      .feature-shot-track { gap: 10px; animation-duration: 46s; }
+      .feature-shot-track { gap: 10px; animation-duration: 72s; }
     }
     .feature-shot-cap {
       margin-top: 8px;
@@ -740,22 +783,91 @@
         <div class="feature-shot-frame">
           <div class="feature-shot-track" id="feature-shot-track"></div>
         </div>
+        <div class="shot-tooltip" id="shot-tooltip" role="tooltip" aria-hidden="true"></div>
       </figure>
       <script>
         (function () {
+          const wrap = document.getElementById("feature-shot-wrap");
           const track = document.getElementById("feature-shot-track");
-          if (!track) return;
+          const tooltip = document.getElementById("shot-tooltip");
+          if (!wrap || !track || !tooltip) return;
+
           const TOTAL = 15;
+          // 각 화면(01~15)에 마우스를 올렸을 때 표시할 말풍선 설명 (원하는 문구로 수정하세요)
+          const CAPTIONS = {
+            1: "AI Trade Bot 실행 화면 01",
+            2: "AI Trade Bot 실행 화면 02",
+            3: "AI Trade Bot 실행 화면 03",
+            4: "AI Trade Bot 실행 화면 04",
+            5: "AI Trade Bot 실행 화면 05",
+            6: "AI Trade Bot 실행 화면 06",
+            7: "AI Trade Bot 실행 화면 07",
+            8: "AI Trade Bot 실행 화면 08",
+            9: "AI Trade Bot 실행 화면 09",
+            10: "AI Trade Bot 실행 화면 10",
+            11: "AI Trade Bot 실행 화면 11",
+            12: "AI Trade Bot 실행 화면 12",
+            13: "AI Trade Bot 실행 화면 13",
+            14: "AI Trade Bot 실행 화면 14",
+            15: "AI Trade Bot 실행 화면 15"
+          };
+
           const files = [];
           for (let i = 1; i <= TOTAL; i++) {
-            files.push(`./image/title/aitradebot_${String(i).padStart(2, "0")}.png`);
+            files.push({
+              num: i,
+              src: `./image/title/aitradebot_${String(i).padStart(2, "0")}.png`,
+              cap: CAPTIONS[i] || ""
+            });
           }
+
           // 끊김 없는 무한 우→좌 흐름을 위해 1~15 세트를 두 번 이어 붙임
           const loopFiles = files.concat(files);
-          track.innerHTML = loopFiles.map((src, i) => {
-            const label = (i % TOTAL) + 1;
-            return `<div class="feature-shot-slide"><img src="${src}" alt="AI Trade Bot 실행 화면 ${label}" loading="${i < 6 ? "eager" : "lazy"}" /></div>`;
+          track.innerHTML = loopFiles.map((item, i) => {
+            const safeCap = item.cap.replace(/"/g, "&quot;");
+            return `<div class="feature-shot-slide" data-num="${item.num}" data-cap="${safeCap}"><img src="${item.src}" alt="${safeCap || `AI Trade Bot 실행 화면 ${item.num}`}" loading="${i < 6 ? "eager" : "lazy"}" /></div>`;
           }).join("");
+
+          function showTooltip(slide) {
+            const text = slide.dataset.cap;
+            if (!text) {
+              hideTooltip();
+              return;
+            }
+            tooltip.textContent = text;
+            tooltip.classList.add("show");
+            tooltip.setAttribute("aria-hidden", "false");
+
+            const wrapRect = wrap.getBoundingClientRect();
+            const slideRect = slide.getBoundingClientRect();
+            const tipWidth = tooltip.offsetWidth || 180;
+            const rawCenterX = (slideRect.left + slideRect.width / 2) - wrapRect.left;
+            const minX = tipWidth / 2 + 8;
+            const maxX = Math.max(minX, wrapRect.width - tipWidth / 2 - 8);
+            const clampedX = Math.min(maxX, Math.max(minX, rawCenterX));
+            const arrowX = Math.min(tipWidth - 16, Math.max(16, (rawCenterX - clampedX) + tipWidth / 2));
+
+            tooltip.style.left = `${clampedX}px`;
+            tooltip.style.top = `${slideRect.top - wrapRect.top}px`;
+            tooltip.style.setProperty("--arrow-x", `${arrowX}px`);
+          }
+
+          function hideTooltip() {
+            tooltip.classList.remove("show");
+            tooltip.setAttribute("aria-hidden", "true");
+          }
+
+          track.addEventListener("mouseover", (e) => {
+            const slide = e.target.closest(".feature-shot-slide");
+            if (slide) showTooltip(slide);
+          });
+          track.addEventListener("mouseout", (e) => {
+            const fromSlide = e.target.closest(".feature-shot-slide");
+            const toSlide = e.relatedTarget ? e.relatedTarget.closest(".feature-shot-slide") : null;
+            if (fromSlide && fromSlide !== toSlide) hideTooltip();
+          });
+          wrap.addEventListener("mouseleave", hideTooltip);
+          window.addEventListener("scroll", hideTooltip, { passive: true });
         })();
       </script>
       <div class="grid">
