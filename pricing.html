@@ -417,7 +417,7 @@
       <nav class="nav-links">
         <a href="./#features">주요 기능</a>
         <a href="./pricing.html" class="active">요금제</a>
-        <a href="./#download">다운로드</a>
+        <a href="./releases.html">다운로드</a>
         <a href="./reviews.html">전체 후기</a>
         <a href="./beta.html" class="nav-beta-link">베타 테스터</a>
         <span class="nav-user-chip" id="nav-user-chip">
@@ -436,6 +436,21 @@
       <p>무료(모의)부터 유료(실전)까지 <strong>자동 주문(자동 진입·자동 청산) · AI 검수 · 고래 수급</strong> 핵심 기능을 동일하게 제공하며, 1일 실전 자동 진입 한도와 PC·계좌 수만 구분합니다.</p>
       <div style="max-width:780px;margin:16px auto 0;padding:10px 16px;border-radius:12px;border:1px solid #223041;background:rgba(17,24,34,0.85);font-size:12.5px;line-height:1.65;color:#cbd5e1;word-break:keep-all;">
         유료 구독은 <strong style="color:#f8fafc;">신용·체크카드 월간 정기결제(30일 주기 자동 갱신)</strong>로 처리되며, <strong style="color:#f8fafc;">언제든 해지(취소) 가능</strong>합니다. 해지 시 다음 결제일부터 자동 청구가 중단되며 남은 만료일까지는 정상 이용할 수 있습니다. 카드 원본 번호와 CVC는 저장하지 않고 PG사 보안 빌링키로만 안전하게 처리됩니다.
+      </div>
+    </div>
+
+    <div id="sub-status-panel" style="display:none;margin:0 0 18px;padding:16px 18px;border-radius:14px;border:1px solid #263445;background:rgba(17,24,34,0.92);align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:13px;font-weight:800;color:#f8fafc;">현재 구독</span>
+          <span id="sub-tier-badge" style="padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;background:#1e293b;color:#38bdf8;border:1px solid #334155;">-</span>
+          <span id="sub-state-badge" style="padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:#0f2b1f;color:#86efac;border:1px solid #166534;">-</span>
+        </div>
+        <div id="sub-detail-text" style="font-size:12.5px;color:#cbd5e1;line-height:1.5;"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="btn-cancel-downgrade" style="display:none;padding:8px 13px;border-radius:9px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;font-size:12.5px;font-weight:700;cursor:pointer;">변경 예약 취소</button>
+        <button type="button" id="btn-cancel-sub" style="display:none;padding:8px 13px;border-radius:9px;border:1px solid #7f1d1d;background:rgba(127,29,29,0.28);color:#fca5a5;font-size:12.5px;font-weight:700;cursor:pointer;">정기결제 해지</button>
       </div>
     </div>
 
@@ -622,6 +637,13 @@
       let currentTier = "FREE";
       let currentExpiresAt = null;
       let currentTierPrices = {};
+      let currentSub = null;
+      const subPanelEl = document.getElementById("sub-status-panel");
+      const subTierBadgeEl = document.getElementById("sub-tier-badge");
+      const subStateBadgeEl = document.getElementById("sub-state-badge");
+      const subDetailTextEl = document.getElementById("sub-detail-text");
+      const btnCancelSub = document.getElementById("btn-cancel-sub");
+      const btnCancelDowngrade = document.getElementById("btn-cancel-downgrade");
 
       function showStatus(msg, tone) {
         if (!statusEl) return;
@@ -629,6 +651,75 @@
         statusEl.style.borderColor = tone === "ok" ? "#22c55e" : tone === "err" ? "#ef4444" : "#f7a600";
         statusEl.style.color = tone === "ok" ? "#86efac" : tone === "err" ? "#fca5a5" : "#fde68a";
         statusEl.textContent = msg;
+      }
+
+      function formatDate(iso) {
+        return iso ? String(iso).slice(0, 10) : "-";
+      }
+
+      function renderSubPanel() {
+        if (!subPanelEl) return;
+        const rank = (currentTier in TIER_RANK) ? TIER_RANK[currentTier] : 0;
+        if (rank <= 0) {
+          subPanelEl.style.display = "none";
+          return;
+        }
+        subPanelEl.style.display = "flex";
+        if (subTierBadgeEl) subTierBadgeEl.textContent = currentTier;
+
+        const expText = formatDate(currentExpiresAt);
+        const isActive = Boolean(currentSub && currentSub.status === "active");
+        const isCanceled = Boolean(currentSub && currentSub.status === "canceled");
+        const pendingTier = isActive && currentSub && currentSub.pending_tier
+          ? String(currentSub.pending_tier).toUpperCase()
+          : "";
+
+        if (isActive && pendingTier) {
+          if (subStateBadgeEl) {
+            subStateBadgeEl.textContent = "변경 예약됨 · " + pendingTier;
+            subStateBadgeEl.style.background = "rgba(247,166,0,0.16)";
+            subStateBadgeEl.style.color = "#fde68a";
+            subStateBadgeEl.style.borderColor = "#a16207";
+          }
+          if (subDetailTextEl) {
+            subDetailTextEl.textContent =
+              "만료일 " + expText + "까지 " + currentTier + " 등급이 유지되며, 다음 결제일부터 " + pendingTier + " 등급으로 전환됩니다.";
+          }
+        } else if (isActive) {
+          if (subStateBadgeEl) {
+            subStateBadgeEl.textContent = "정기결제 이용 중";
+            subStateBadgeEl.style.background = "#0f2b1f";
+            subStateBadgeEl.style.color = "#86efac";
+            subStateBadgeEl.style.borderColor = "#166534";
+          }
+          const nextBill = formatDate(currentSub.next_billing_at || currentExpiresAt);
+          if (subDetailTextEl) {
+            subDetailTextEl.textContent = "만료일: " + expText + " · 다음 결제 예정일: " + nextBill;
+          }
+        } else if (isCanceled) {
+          if (subStateBadgeEl) {
+            subStateBadgeEl.textContent = "해지 예약됨";
+            subStateBadgeEl.style.background = "rgba(127,29,29,0.28)";
+            subStateBadgeEl.style.color = "#fca5a5";
+            subStateBadgeEl.style.borderColor = "#7f1d1d";
+          }
+          if (subDetailTextEl) {
+            subDetailTextEl.textContent = "자동 결제가 중단되었습니다. " + expText + "까지 현재 등급을 계속 이용할 수 있습니다.";
+          }
+        } else {
+          if (subStateBadgeEl) {
+            subStateBadgeEl.textContent = "이용 중";
+            subStateBadgeEl.style.background = "#1e293b";
+            subStateBadgeEl.style.color = "#cbd5e1";
+            subStateBadgeEl.style.borderColor = "#334155";
+          }
+          if (subDetailTextEl) {
+            subDetailTextEl.textContent = "만료일: " + expText + " · 등록된 자동 정기결제가 없습니다.";
+          }
+        }
+
+        if (btnCancelDowngrade) btnCancelDowngrade.style.display = (isActive && pendingTier) ? "inline-block" : "none";
+        if (btnCancelSub) btnCancelSub.style.display = isActive ? "inline-block" : "none";
       }
 
       function calcUpgradePrice(targetTier) {
@@ -649,20 +740,44 @@
         return null;
       }
 
-      function applyTierButtons(tierCode, expiresAt, tierPrices) {
+      function applyTierButtons(tierCode, expiresAt, tierPrices, sub) {
         const t = String(tierCode || "FREE").toUpperCase();
         const rank = (t in TIER_RANK) ? TIER_RANK[t] : 0;
         currentTier = (t in TIER_RANK) ? t : "FREE";
         if (expiresAt !== undefined) currentExpiresAt = expiresAt;
         if (tierPrices && typeof tierPrices === "object") currentTierPrices = tierPrices;
+        if (sub !== undefined) currentSub = sub;
+
+        const isActiveSub = Boolean(currentSub && currentSub.status === "active");
+        const pendingTier = isActiveSub && currentSub && currentSub.pending_tier
+          ? String(currentSub.pending_tier).toUpperCase()
+          : "";
 
         document.querySelectorAll("[data-tier-btn], [data-subscribe-tier]").forEach(el => {
           const code = el.dataset.tierBtn || el.dataset.subscribeTier;
           const elRank = (code in TIER_RANK) ? TIER_RANK[code] : 0;
-          const shouldDisable = rank > 0 && elRank <= rank;
+          const isLowerPaid = rank > 0 && elRank > 0 && elRank < rank;
+          const canScheduleDowngrade = isLowerPaid && isActiveSub && pendingTier !== code;
 
-          if (shouldDisable) {
-            el.textContent = (elRank === rank) ? "현재 이용 중" : "현재 등급에 포함";
+          if (canScheduleDowngrade) {
+            el.textContent = "다음 달부터 " + code + " 변경";
+            el.style.opacity = "";
+            el.style.cursor = "pointer";
+            el.style.pointerEvents = "";
+            if (el.tagName === "BUTTON") {
+              el.disabled = false;
+            } else {
+              el.removeAttribute("aria-disabled");
+              el.removeAttribute("tabindex");
+            }
+          } else if (rank > 0 && elRank <= rank) {
+            if (elRank === rank) {
+              el.textContent = "현재 이용 중";
+            } else if (isLowerPaid && isActiveSub && pendingTier === code) {
+              el.textContent = "변경 예약됨";
+            } else {
+              el.textContent = "현재 등급에 포함";
+            }
             el.style.opacity = "0.45";
             el.style.cursor = "not-allowed";
             el.style.pointerEvents = "none";
@@ -688,6 +803,8 @@
             }
           }
         });
+
+        renderSubPanel();
       }
 
       async function refreshWebSession() {
@@ -717,6 +834,29 @@
         }
       }
 
+      async function callBillingAction(action, payload, allowRetry) {
+        if (allowRetry === undefined) allowRetry = true;
+        const raw = localStorage.getItem(SESSION_KEY);
+        const sess = raw ? JSON.parse(raw) : null;
+        if (!sess || !sess.access_token || !sess.user_id) {
+          return { ok: false, status: 401, data: { error: "먼저 홈페이지에서 로그인해 주세요." } };
+        }
+        const resp = await fetch(BILLING_FN_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + sess.access_token,
+          },
+          body: JSON.stringify(Object.assign({ action: action }, payload || {})),
+        });
+        if (resp.status === 401 && allowRetry) {
+          const refreshed = await refreshWebSession();
+          if (refreshed) return callBillingAction(action, payload, false);
+        }
+        const data = await resp.json().catch(() => ({}));
+        return { ok: resp.ok && Boolean(data.ok), status: resp.status, data: data };
+      }
+
       async function loadCurrentTier(allowRetry) {
         if (allowRetry === undefined) allowRetry = true;
         try {
@@ -741,13 +881,84 @@
           }
           const data = await resp.json().catch(() => ({}));
           if (resp.ok && data.ok && data.tier) {
-            applyTierButtons(data.tier, data.tier_expires_at, data.tier_prices);
+            applyTierButtons(data.tier, data.tier_expires_at, data.tier_prices, data.subscription || null);
             return true;
           }
           return true;
         } catch (_e) {
           // 조회 실패 시 기본 버튼 유지
           return true;
+        }
+      }
+
+      async function cancelSubscription() {
+        const expText = formatDate(currentExpiresAt);
+        const confirmed = window.confirm(
+          "정기결제를 해지할까요?\n다음 결제일부터 자동 청구가 중단되며, " + expText + "까지 현재 등급(" + currentTier + ")을 계속 이용할 수 있습니다."
+        );
+        if (!confirmed) return;
+        if (btnCancelSub) {
+          btnCancelSub.disabled = true;
+          btnCancelSub.textContent = "해지 처리 중...";
+        }
+        try {
+          const res = await callBillingAction("cancel");
+          if (!res.ok) {
+            showStatus("해지 실패: " + ((res.data && res.data.error) || ("HTTP " + res.status)), "err");
+            return;
+          }
+          showStatus("정기결제가 해지되었습니다. " + expText + "까지 " + currentTier + " 등급을 이용할 수 있습니다.", "ok");
+          await loadCurrentTier();
+        } catch (err) {
+          showStatus("오류: " + (err && err.message ? err.message : String(err)), "err");
+        } finally {
+          if (btnCancelSub) {
+            btnCancelSub.disabled = false;
+            btnCancelSub.textContent = "정기결제 해지";
+          }
+        }
+      }
+
+      async function scheduleDowngrade(targetTier) {
+        const expText = formatDate(currentExpiresAt);
+        const confirmed = window.confirm(
+          "다음 결제일부터 " + targetTier + " 등급으로 변경 예약할까요?\n만료일(" + expText + ")까지는 현재 " + currentTier + " 등급이 유지됩니다."
+        );
+        if (!confirmed) return;
+        showStatus("등급 변경 예약 처리 중...", "info");
+        try {
+          const res = await callBillingAction("schedule_downgrade", { tier: targetTier });
+          if (!res.ok) {
+            showStatus("변경 예약 실패: " + ((res.data && res.data.error) || ("HTTP " + res.status)), "err");
+            return;
+          }
+          showStatus("다음 결제일부터 " + targetTier + " 등급으로 변경 예약되었습니다.", "ok");
+          await loadCurrentTier();
+        } catch (err) {
+          showStatus("오류: " + (err && err.message ? err.message : String(err)), "err");
+        }
+      }
+
+      async function cancelDowngrade() {
+        if (btnCancelDowngrade) {
+          btnCancelDowngrade.disabled = true;
+          btnCancelDowngrade.textContent = "취소 중...";
+        }
+        try {
+          const res = await callBillingAction("cancel_downgrade");
+          if (!res.ok) {
+            showStatus("예약 취소 실패: " + ((res.data && res.data.error) || ("HTTP " + res.status)), "err");
+            return;
+          }
+          showStatus("등급 변경 예약이 취소되었습니다. 다음 결제일에도 현재 등급이 유지됩니다.", "ok");
+          await loadCurrentTier();
+        } catch (err) {
+          showStatus("오류: " + (err && err.message ? err.message : String(err)), "err");
+        } finally {
+          if (btnCancelDowngrade) {
+            btnCancelDowngrade.disabled = false;
+            btnCancelDowngrade.textContent = "변경 예약 취소";
+          }
         }
       }
 
@@ -793,23 +1004,15 @@
 
           showStatus("빌링키 발급 완료! 테스트 첫 결제 승인 및 등급 반영 중...", "info");
           btn.textContent = "결제 승인 중...";
-          const fnResp = await fetch(BILLING_FN_URL, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": "Bearer " + sess.access_token,
-            },
-            body: JSON.stringify({
-              action: "issue_and_charge",
-              tier: tier,
-              billingKey: issueResp.billingKey,
-            }),
+          const res = await callBillingAction("issue_and_charge", {
+            tier: tier,
+            billingKey: issueResp.billingKey,
           });
-          const data = await fnResp.json().catch(() => ({}));
-          if (!fnResp.ok || !data.ok) {
-            showStatus("승인 실패: " + (data.error || ("HTTP " + fnResp.status)), "err");
+          if (!res.ok) {
+            showStatus("승인 실패: " + ((res.data && res.data.error) || ("HTTP " + res.status)), "err");
             return;
           }
+          const data = res.data;
           succeeded = true;
           const expDate = String(data.tier_expires_at || "").slice(0, 10);
           const creditNote = Number(data.credit_krw || 0) > 0
@@ -819,7 +1022,7 @@
             "테스트 결제 완료! " + data.tier + " 등급 반영 (만료일: " + expDate + ", 결제금액: ₩" + Number(data.amount_krw).toLocaleString("ko-KR") + creditNote + ")",
             "ok"
           );
-          applyTierButtons(data.tier, data.tier_expires_at);
+          await loadCurrentTier();
         } catch (err) {
           showStatus("오류: " + (err && err.message ? err.message : String(err)), "err");
         } finally {
@@ -831,10 +1034,22 @@
         }
       }
 
+      if (btnCancelSub) btnCancelSub.addEventListener("click", cancelSubscription);
+      if (btnCancelDowngrade) btnCancelDowngrade.addEventListener("click", cancelDowngrade);
+
       document.querySelectorAll("[data-subscribe-tier]").forEach(btn => {
         btn.style.cursor = "pointer";
         btn.style.width = "100%";
-        btn.addEventListener("click", () => startSubscribe(btn.dataset.subscribeTier, btn));
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.subscribeTier;
+          const curRank = (currentTier in TIER_RANK) ? TIER_RANK[currentTier] : 0;
+          const tgtRank = (target in TIER_RANK) ? TIER_RANK[target] : 0;
+          if (curRank > 0 && tgtRank > 0 && tgtRank < curRank && currentSub && currentSub.status === "active") {
+            scheduleDowngrade(target);
+          } else {
+            startSubscribe(target, btn);
+          }
+        });
       });
 
       function renderNavAuth() {
