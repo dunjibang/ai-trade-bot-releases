@@ -207,6 +207,28 @@
       padding: 3px 10px;
       border-radius: 999px;
     }
+    .plan-card-cancel-btn {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid #7f1d1d;
+      background: rgba(127, 29, 29, 0.28);
+      color: #fca5a5;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .plan-card-cancel-btn:hover {
+      background: rgba(185, 28, 28, 0.38);
+      border-color: #ef4444;
+    }
+    .plan-card-cancel-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
     .plan-code {
       font-size: 12px;
       font-weight: 800;
@@ -450,7 +472,6 @@
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <button type="button" id="btn-cancel-downgrade" style="display:none;padding:8px 13px;border-radius:9px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;font-size:12.5px;font-weight:700;cursor:pointer;">변경 예약 취소</button>
-        <button type="button" id="btn-cancel-sub" style="display:none;padding:8px 13px;border-radius:9px;border:1px solid #7f1d1d;background:rgba(127,29,29,0.28);color:#fca5a5;font-size:12.5px;font-weight:700;cursor:pointer;">정기결제 해지</button>
       </div>
     </div>
 
@@ -470,7 +491,7 @@
         <a class="plan-btn" href="./#download" data-tier-btn="FREE">무료로 시작하기</a>
       </div>
 
-      <div class="plan-card">
+      <div class="plan-card" data-plan-card="LITE">
         <div class="plan-code">LITE</div>
         <div class="plan-name">라이트</div>
         <div class="plan-price">₩39,000<span>/월</span></div>
@@ -484,7 +505,7 @@
         <button type="button" class="plan-btn" data-subscribe-tier="LITE">LITE 테스트 정기결제</button>
       </div>
 
-      <div class="plan-card popular">
+      <div class="plan-card popular" data-plan-card="PRO">
         <span class="plan-badge">추천</span>
         <div class="plan-code">PRO</div>
         <div class="plan-name">프로</div>
@@ -499,7 +520,7 @@
         <button type="button" class="plan-btn" data-subscribe-tier="PRO">PRO 테스트 정기결제</button>
       </div>
 
-      <div class="plan-card">
+      <div class="plan-card" data-plan-card="VIP">
         <div class="plan-code">VIP</div>
         <div class="plan-name">VIP</div>
         <div class="plan-price">₩179,000<span>/월</span></div>
@@ -588,6 +609,27 @@
     </div>
   </div>
 
+  <div class="legal-modal-bg" id="sub-manage-modal-bg" role="dialog" aria-modal="true" aria-label="구독 변경 및 해지">
+    <div class="legal-modal" style="max-width:460px;">
+      <div class="legal-modal-head">
+        <div style="font-size:15.5px;font-weight:800;color:#f8fafc;">구독 변경 · 해지</div>
+        <button type="button" class="legal-close" id="sub-manage-close" aria-label="닫기">&times;</button>
+      </div>
+      <div class="legal-body" style="padding:18px 20px;">
+        <p id="sub-manage-desc" style="margin:0 0 16px;font-size:13px;color:#cbd5e1;line-height:1.6;"></p>
+        <div id="sub-manage-downgrade-sec" style="margin-bottom:18px;">
+          <div style="font-size:12.5px;font-weight:800;color:#94a3b8;margin-bottom:8px;">다음 결제일부터 하위 등급으로 변경</div>
+          <div id="sub-manage-downgrades"></div>
+        </div>
+        <div style="padding-top:14px;border-top:1px solid #223041;">
+          <div style="font-size:12.5px;font-weight:800;color:#94a3b8;margin-bottom:8px;">정기결제 중단</div>
+          <button type="button" id="sub-manage-cancel-btn" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid #7f1d1d;background:rgba(127,29,29,0.28);color:#fca5a5;font-size:13.5px;font-weight:700;cursor:pointer;">정기결제 해지하기</button>
+          <p style="margin:8px 0 0;font-size:12px;color:#94a3b8;line-height:1.5;">해지해도 다음 결제일부터만 청구가 중단되며, 남은 만료일까지는 정상 이용할 수 있습니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const bg = document.getElementById("legal-modal-bg");
@@ -642,7 +684,6 @@
       const subTierBadgeEl = document.getElementById("sub-tier-badge");
       const subStateBadgeEl = document.getElementById("sub-state-badge");
       const subDetailTextEl = document.getElementById("sub-detail-text");
-      const btnCancelSub = document.getElementById("btn-cancel-sub");
       const btnCancelDowngrade = document.getElementById("btn-cancel-downgrade");
 
       function showStatus(msg, tone) {
@@ -719,8 +760,89 @@
         }
 
         if (btnCancelDowngrade) btnCancelDowngrade.style.display = (isActive && pendingTier) ? "inline-block" : "none";
-        if (btnCancelSub) btnCancelSub.style.display = isActive ? "inline-block" : "none";
+        renderCardCancelButton(isActive);
       }
+
+      function renderCardCancelButton(isActive) {
+        document.querySelectorAll(".plan-card-cancel-btn").forEach(el => el.remove());
+        if (!isActive) return;
+        const card = document.querySelector('[data-plan-card="' + currentTier + '"]');
+        if (!card) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "plan-card-cancel-btn";
+        btn.textContent = "해지";
+        btn.title = "구독 변경 또는 해지";
+        btn.addEventListener("click", () => openSubManageModal());
+        card.appendChild(btn);
+      }
+
+      function closeSubManageModal() {
+        const bg = document.getElementById("sub-manage-modal-bg");
+        if (bg) bg.classList.remove("open");
+      }
+
+      function openSubManageModal() {
+        const bg = document.getElementById("sub-manage-modal-bg");
+        const descEl = document.getElementById("sub-manage-desc");
+        const listEl = document.getElementById("sub-manage-downgrades");
+        const sectionEl = document.getElementById("sub-manage-downgrade-sec");
+        const cancelBtn = document.getElementById("sub-manage-cancel-btn");
+        if (!bg || !listEl || !cancelBtn) return;
+
+        const expText = formatDate(currentExpiresAt);
+        const curRank = (currentTier in TIER_RANK) ? TIER_RANK[currentTier] : 0;
+        const pendingTier = currentSub && currentSub.status === "active" && currentSub.pending_tier
+          ? String(currentSub.pending_tier).toUpperCase()
+          : "";
+
+        if (descEl) {
+          descEl.textContent = "현재 " + currentTier + " 등급 이용 중입니다. 만료일(" + expText + ")까지는 현재 등급 혜택이 그대로 유지됩니다.";
+        }
+
+        listEl.innerHTML = "";
+        const lowerTiers = ["PRO", "LITE"].filter(t => TIER_RANK[t] < curRank);
+        if (sectionEl) sectionEl.style.display = lowerTiers.length > 0 ? "block" : "none";
+
+        lowerTiers.forEach(t => {
+          const price = Number(currentTierPrices[t] || 0);
+          const priceText = price > 0 ? ("₩" + price.toLocaleString("ko-KR") + "/월") : "";
+          const rowBtn = document.createElement("button");
+          rowBtn.type = "button";
+          rowBtn.style.cssText = "width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:10px;border:1px solid #334155;background:#16202e;color:#f8fafc;font-size:13.5px;font-weight:700;cursor:pointer;margin-bottom:8px;";
+          if (pendingTier === t) {
+            rowBtn.style.borderColor = "#a16207";
+            rowBtn.style.background = "rgba(247,166,0,0.12)";
+            rowBtn.innerHTML = '<span>' + t + ' <span style="color:#fde68a;font-size:12px;">(변경 예약됨)</span></span><span style="color:#fde68a;font-size:12px;">예약 취소</span>';
+            rowBtn.addEventListener("click", async () => {
+              closeSubManageModal();
+              await cancelDowngrade();
+            });
+          } else {
+            rowBtn.innerHTML = '<span>다음 달부터 <strong>' + t + '</strong>로 변경</span><span style="color:#94a3b8;font-size:12.5px;">' + priceText + '</span>';
+            rowBtn.addEventListener("click", async () => {
+              closeSubManageModal();
+              await scheduleDowngrade(t);
+            });
+          }
+          listEl.appendChild(rowBtn);
+        });
+
+        cancelBtn.onclick = async () => {
+          closeSubManageModal();
+          await cancelSubscription();
+        };
+
+        bg.classList.add("open");
+      }
+
+      const subManageBg = document.getElementById("sub-manage-modal-bg");
+      const subManageClose = document.getElementById("sub-manage-close");
+      if (subManageClose) subManageClose.addEventListener("click", closeSubManageModal);
+      if (subManageBg) {
+        subManageBg.addEventListener("click", (e) => { if (e.target === subManageBg) closeSubManageModal(); });
+      }
+      window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSubManageModal(); });
 
       function calcUpgradePrice(targetTier) {
         const curRank = (currentTier in TIER_RANK) ? TIER_RANK[currentTier] : 0;
@@ -891,15 +1013,15 @@
         }
       }
 
-      async function cancelSubscription() {
+      async function cancelSubscription(triggerBtn) {
         const expText = formatDate(currentExpiresAt);
         const confirmed = window.confirm(
           "정기결제를 해지할까요?\n다음 결제일부터 자동 청구가 중단되며, " + expText + "까지 현재 등급(" + currentTier + ")을 계속 이용할 수 있습니다."
         );
         if (!confirmed) return;
-        if (btnCancelSub) {
-          btnCancelSub.disabled = true;
-          btnCancelSub.textContent = "해지 처리 중...";
+        if (triggerBtn) {
+          triggerBtn.disabled = true;
+          triggerBtn.textContent = "처리 중...";
         }
         try {
           const res = await callBillingAction("cancel");
@@ -912,9 +1034,9 @@
         } catch (err) {
           showStatus("오류: " + (err && err.message ? err.message : String(err)), "err");
         } finally {
-          if (btnCancelSub) {
-            btnCancelSub.disabled = false;
-            btnCancelSub.textContent = "정기결제 해지";
+          if (triggerBtn && triggerBtn.isConnected) {
+            triggerBtn.disabled = false;
+            triggerBtn.textContent = "해지";
           }
         }
       }
@@ -1034,7 +1156,6 @@
         }
       }
 
-      if (btnCancelSub) btnCancelSub.addEventListener("click", cancelSubscription);
       if (btnCancelDowngrade) btnCancelDowngrade.addEventListener("click", cancelDowngrade);
 
       document.querySelectorAll("[data-subscribe-tier]").forEach(btn => {
