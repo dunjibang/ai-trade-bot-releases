@@ -251,19 +251,46 @@
 </head>
 <body>
   <canvas id="party-bg" aria-hidden="true"></canvas>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="top-logo" href="./index.html">
-        <img src="./logo.png" alt="AI Trade Bot" style="width:26px;height:26px;object-fit:contain;border-radius:6px;" />
-        <span>AI Trade Bot</span>
-      </a>
-      <div class="nav-right">
-        <a class="nav-btn" href="./releases.html">릴리스 내역</a>
-        <a class="nav-btn" href="./reviews.html">전체 후기</a>
-        <a class="nav-btn" href="./index.html">← 홈으로</a>
-      </div>
+  <style>
+    header.site-nav{position:sticky;top:0;z-index:40;background:rgba(11,16,22,0.88);backdrop-filter:blur(10px);border-bottom:1px solid #223041;}
+    header.site-nav .site-nav-inner{width:min(1080px,100% - 32px);margin:0 auto;display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:12px;}
+    header.site-nav .site-logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:#fff;font-size:16px;font-weight:800;white-space:nowrap;}
+    header.site-nav .site-nav-links{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+    header.site-nav .site-nav-links a{color:#cbd5e1;text-decoration:none;font-size:13.5px;font-weight:600;}
+    header.site-nav .site-nav-links a:hover,header.site-nav .site-nav-links a.active{color:#f7a600;}
+    header.site-nav .nav-beta-link{color:#f7a600!important;font-weight:700;padding:4px 10px;border:1px solid rgba(247,166,0,0.45);border-radius:999px;background:rgba(247,166,0,0.1);}
+    header.site-nav .nav-beta-link:hover{background:rgba(247,166,0,0.22);border-color:rgba(247,166,0,0.8);color:#ffd066!important;}
+    header.site-nav .nav-auth-btn{background:#1a2330;border:1px solid #334155;color:#f1f5f9;padding:6px 13px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;transition:border-color .15s ease,color .15s ease;}
+    header.site-nav .nav-auth-btn:hover{border-color:#f7a600;color:#f7a600;}
+    header.site-nav .nav-user-chip{display:none;align-items:center;gap:8px;background:#151c26;border:1px solid #2b384a;border-radius:999px;padding:5px 12px;font-size:12.5px;color:#e2e8f0;}
+    header.site-nav .nav-user-chip.show{display:inline-flex;}
+    header.site-nav .nav-logout-btn{background:none;border:none;color:#94a3b8;font-size:12px;cursor:pointer;padding:0;text-decoration:underline;}
+    header.site-nav .nav-logout-btn:hover{color:#f87171;}
+  </style>
+  <header class="site-nav">
+    <div class="site-nav-inner">
+      <a class="site-logo" href="./"><img src="./logo.png" alt="AI Trade Bot" width="26" height="26" style="display:block;border-radius:5px;" />AI Trade Bot</a>
+      <nav class="site-nav-links">
+        <a href="./#features">주요 기능</a>
+        <a href="./pricing.html">요금제</a>
+        <a href="./#download">다운로드</a>
+        <a href="./reviews.html">전체 후기</a>
+        <a href="./beta.html" class="nav-beta-link active">베타 테스터</a>
+        <span class="nav-user-chip" id="nav-user-chip">
+          <a href="./" style="border:none;background:transparent;color:inherit;font:inherit;font-weight:800;text-decoration:none;padding:0;" title="내 계정 관리"><strong id="nav-user-nick">회원</strong></a>
+          <button type="button" class="nav-logout-btn" id="nav-btn-logout">로그아웃</button>
+        </span>
+        <a href="./" class="nav-auth-btn" id="nav-btn-login" style="display:none;">로그인</a>
+      </nav>
     </div>
   </header>
+  <script>
+    (function(){
+      var chip=document.getElementById("nav-user-chip"),nick=document.getElementById("nav-user-nick"),btnIn=document.getElementById("nav-btn-login"),btnOut=document.getElementById("nav-btn-logout");
+      try{var raw=localStorage.getItem("aitradebot_web_session"),s=raw?JSON.parse(raw):null;if(s&&s.access_token&&s.user_id){if(nick)nick.textContent=s.nickname||String(s.email||"").split("@")[0]||"회원";if(chip)chip.classList.add("show");if(btnIn)btnIn.style.display="none";}else{if(chip)chip.classList.remove("show");if(btnIn)btnIn.style.display="inline-block";}}catch(_e){if(btnIn)btnIn.style.display="inline-block";}
+      if(btnOut)btnOut.addEventListener("click",function(){try{localStorage.removeItem("aitradebot_web_session");}catch(_e){}location.href="./";});
+    })();
+  </script>
 
   <main class="wrap">
     <section class="hero-card">

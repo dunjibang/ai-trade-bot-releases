@@ -104,6 +104,41 @@
       border-color: rgba(247, 166, 0, 0.8);
       color: #ffd066 !important;
     }
+    .nav-auth-btn {
+      background: #1a2330;
+      border: 1px solid #334155;
+      color: #f1f5f9;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .nav-auth-btn:hover { border-color: #f7a600; color: #f7a600; }
+    .nav-user-chip {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: #151c26;
+      border: 1px solid #2b384a;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+    }
+    .nav-user-chip.show { display: inline-flex; }
+    .nav-logout-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+    .nav-logout-btn:hover { color: #f87171; }
     main {
       flex: 1;
       padding: 44px 0 56px;
@@ -385,6 +420,11 @@
         <a href="./#download">다운로드</a>
         <a href="./reviews.html">전체 후기</a>
         <a href="./beta.html" class="nav-beta-link">베타 테스터</a>
+        <span class="nav-user-chip" id="nav-user-chip">
+          <a href="./" style="border:none;background:transparent;color:inherit;font:inherit;font-weight:800;text-decoration:none;padding:0;" title="내 계정 관리"><strong id="nav-user-nick">회원</strong></a>
+          <button type="button" class="nav-logout-btn" id="nav-btn-logout">로그아웃</button>
+        </span>
+        <a href="./" class="nav-auth-btn" id="nav-btn-login" style="display:none;">로그인</a>
       </nav>
     </div>
   </header>
@@ -650,7 +690,35 @@
         });
       }
 
-      async function loadCurrentTier() {
+      async function refreshWebSession() {
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          const sess = raw ? JSON.parse(raw) : null;
+          if (!sess || !sess.refresh_token) return null;
+          const resp = await fetch(BILLING_FN_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "refresh_session",
+              refresh_token: sess.refresh_token,
+            }),
+          });
+          if (!resp.ok) return null;
+          const data = await resp.json().catch(() => ({}));
+          if (!data.ok || !data.access_token) return null;
+          const updated = Object.assign({}, sess, {
+            access_token: data.access_token,
+            refresh_token: data.refresh_token || sess.refresh_token,
+          });
+          localStorage.setItem(SESSION_KEY, JSON.stringify(updated));
+          return updated;
+        } catch (_e) {
+          return null;
+        }
+      }
+
+      async function loadCurrentTier(allowRetry) {
+        if (allowRetry === undefined) allowRetry = true;
         try {
           const raw = localStorage.getItem(SESSION_KEY);
           const sess = raw ? JSON.parse(raw) : null;
@@ -664,7 +732,11 @@
             body: JSON.stringify({ action: "status" }),
           });
           if (resp.status === 401) {
-            showStatus("로그인 세션이 만료되었습니다. 홈페이지에서 다시 로그인한 뒤 결제해 주세요.", "err");
+            if (allowRetry) {
+              const refreshed = await refreshWebSession();
+              if (refreshed) return loadCurrentTier(false);
+            }
+            showStatus("로그인 세션이 만료되었습니다. 홈페이지에서 다시 로그인해 주세요.", "err");
             return false;
           }
           const data = await resp.json().catch(() => ({}));
@@ -765,6 +837,39 @@
         btn.addEventListener("click", () => startSubscribe(btn.dataset.subscribeTier, btn));
       });
 
+      function renderNavAuth() {
+        const chip = document.getElementById("nav-user-chip");
+        const nickEl = document.getElementById("nav-user-nick");
+        const btnIn = document.getElementById("nav-btn-login");
+        if (!chip || !btnIn) return;
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          const sess = raw ? JSON.parse(raw) : null;
+          const loggedIn = Boolean(sess && sess.access_token && sess.user_id);
+          if (loggedIn) {
+            const label = sess.nickname || String(sess.email || "").split("@")[0] || "회원";
+            if (nickEl) nickEl.textContent = label;
+            chip.classList.add("show");
+            btnIn.style.display = "none";
+          } else {
+            chip.classList.remove("show");
+            btnIn.style.display = "inline-block";
+          }
+        } catch (_e) {
+          chip.classList.remove("show");
+          btnIn.style.display = "inline-block";
+        }
+      }
+
+      const btnNavLogout = document.getElementById("nav-btn-logout");
+      if (btnNavLogout) {
+        btnNavLogout.addEventListener("click", () => {
+          try { localStorage.removeItem(SESSION_KEY); } catch (_e) {}
+          location.href = "./";
+        });
+      }
+
+      renderNavAuth();
       loadCurrentTier();
     })();
 
