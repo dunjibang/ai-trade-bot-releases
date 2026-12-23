@@ -1181,9 +1181,15 @@
           return;
         }
 
-        // 카드 입력창 열기 전에 세션 유효성 먼저 확인
+        // 카드 입력창 열기 전에 세션 유효성 + 현재 등급 다시 확인 (중복/하위 결제 차단)
         const sessionOk = await loadCurrentTier();
         if (!sessionOk) return;
+        const latestCurRank = (currentTier in TIER_RANK) ? TIER_RANK[currentTier] : 0;
+        const latestTgtRank = (tier in TIER_RANK) ? TIER_RANK[tier] : 0;
+        if (latestCurRank > 0 && latestTgtRank <= latestCurRank) {
+          showStatus("이미 " + currentTier + " 등급을 이용 중입니다.", "info");
+          return;
+        }
 
         const origText = btn.textContent;
         btn.disabled = true;
@@ -1290,8 +1296,27 @@
         });
       }
 
+      function lockButtonsWhileLoading() {
+        document.querySelectorAll("[data-subscribe-tier]").forEach(btn => {
+          btn.disabled = true;
+          btn.textContent = "상태 확인 중...";
+          btn.style.opacity = "0.55";
+          btn.style.cursor = "wait";
+          btn.style.pointerEvents = "none";
+        });
+      }
+
       renderNavAuth();
-      loadCurrentTier();
+      try {
+        const rawInit = localStorage.getItem(SESSION_KEY);
+        const sessInit = rawInit ? JSON.parse(rawInit) : null;
+        if (sessInit && sessInit.access_token && sessInit.user_id) {
+          lockButtonsWhileLoading();
+          loadCurrentTier();
+        }
+      } catch (_e) {
+        loadCurrentTier();
+      }
     })();
 
   </script>
