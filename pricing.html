@@ -8,8 +8,34 @@
   <script src="https://cdn.portone.io/v2/browser-sdk.js"></script>
   <script>
     (function () {
+      const SESSION_KEY = "aitradebot_web_session";
       try {
-        const raw = localStorage.getItem("aitradebot_web_session");
+        const h = String(location.hash || "");
+        if (h.startsWith("#sso=")) {
+          const b64u = h.slice(5);
+          const b64 = b64u.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64u.length + 3) % 4);
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const jsonStr = new TextDecoder("utf-8").decode(bytes);
+          const p = JSON.parse(jsonStr);
+          if (p && p.access_token && p.user_id) {
+            localStorage.setItem(SESSION_KEY, JSON.stringify({
+              access_token: String(p.access_token),
+              refresh_token: String(p.refresh_token || ""),
+              user_id: String(p.user_id),
+              email: String(p.email || ""),
+              nickname: String(p.nickname || ""),
+            }));
+          }
+          try {
+            history.replaceState(null, "", location.pathname + location.search);
+          } catch (_he) {}
+        }
+      } catch (_ssoErr) {}
+
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
         const s = raw ? JSON.parse(raw) : null;
         const ok = Boolean(
           s &&
@@ -192,15 +218,29 @@
       padding: 24px 20px;
     }
     .plan-card.popular {
-      border-color: rgba(247, 166, 0, 0.65);
-      background: linear-gradient(180deg, rgba(247, 166, 0, 0.08), rgba(17, 24, 34, 0.96) 36%);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+    .plan-card.tier-free {
+      border-color: rgba(156, 163, 175, 0.35);
+      background: linear-gradient(180deg, rgba(156, 163, 175, 0.06), rgba(17, 24, 34, 0.96) 36%);
+    }
+    .plan-card.tier-lite {
+      border-color: rgba(56, 189, 248, 0.5);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.08), rgba(17, 24, 34, 0.96) 36%);
+    }
+    .plan-card.tier-pro {
+      border-color: rgba(52, 211, 153, 0.65);
+      background: linear-gradient(180deg, rgba(52, 211, 153, 0.09), rgba(17, 24, 34, 0.96) 36%);
+    }
+    .plan-card.tier-vip {
+      border-color: rgba(247, 166, 0, 0.65);
+      background: linear-gradient(180deg, rgba(247, 166, 0, 0.09), rgba(17, 24, 34, 0.96) 36%);
     }
     .plan-badge {
       position: absolute;
       top: -11px;
       right: 16px;
-      background: #f7a600;
+      background: #34d399;
       color: #111827;
       font-size: 11px;
       font-weight: 800;
@@ -233,8 +273,19 @@
       font-size: 12px;
       font-weight: 800;
       letter-spacing: 0.06em;
-      color: #f7a600;
+      color: #9ca3af;
     }
+    .tier-free .plan-code { color: #9ca3af; }
+    .tier-lite .plan-code { color: #38bdf8; }
+    .tier-pro .plan-code  { color: #34d399; }
+    .tier-vip .plan-code  { color: #f7a600; }
+    .tier-free .plan-limit { color: #cbd5e1; background: rgba(156, 163, 175, 0.12); border-color: rgba(156, 163, 175, 0.28); }
+    .tier-lite .plan-limit { color: #7dd3fc; background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.28); }
+    .tier-pro .plan-limit  { color: #6ee7b7; background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.28); }
+    .tier-vip .plan-limit  { color: #fde68a; background: rgba(247, 166, 0, 0.12); border-color: rgba(247, 166, 0, 0.28); }
+    .tier-lite .plan-btn:not(:disabled) { border-color: rgba(56, 189, 248, 0.55); background: rgba(56, 189, 248, 0.16); color: #e0f2fe; }
+    .tier-pro .plan-btn:not(:disabled)  { border-color: rgba(52, 211, 153, 0.6);  background: rgba(52, 211, 153, 0.18); color: #d1fae5; }
+    .tier-vip .plan-btn:not(:disabled)  { border-color: rgba(247, 166, 0, 0.6);   background: rgba(247, 166, 0, 0.18);  color: #fef3c7; }
     .plan-name {
       margin: 4px 0 12px;
       font-size: 20px;
@@ -479,7 +530,7 @@
     <div id="billing-status" style="display:none;margin:0 0 18px;padding:12px 16px;border-radius:12px;border:1px solid #334155;background:#111822;font-size:13.5px;line-height:1.5;"></div>
 
     <div class="pricing-grid">
-      <div class="plan-card">
+      <div class="plan-card tier-free">
         <div class="plan-code">FREE</div>
         <div class="plan-name">프리 (무료)</div>
         <div class="plan-price">₩0<span>/월</span></div>
@@ -492,7 +543,7 @@
         <a class="plan-btn" href="./#download" data-tier-btn="FREE">무료로 시작하기</a>
       </div>
 
-      <div class="plan-card" data-plan-card="LITE">
+      <div class="plan-card tier-lite" data-plan-card="LITE">
         <div class="plan-code">LITE</div>
         <div class="plan-name">라이트</div>
         <div class="plan-price">₩39,000<span>/월</span></div>
@@ -506,7 +557,7 @@
         <button type="button" class="plan-btn" data-subscribe-tier="LITE">LITE 테스트 정기결제</button>
       </div>
 
-      <div class="plan-card popular" data-plan-card="PRO">
+      <div class="plan-card popular tier-pro" data-plan-card="PRO">
         <span class="plan-badge">추천</span>
         <div class="plan-code">PRO</div>
         <div class="plan-name">프로</div>
@@ -521,7 +572,7 @@
         <button type="button" class="plan-btn" data-subscribe-tier="PRO">PRO 테스트 정기결제</button>
       </div>
 
-      <div class="plan-card" data-plan-card="VIP">
+      <div class="plan-card tier-vip" data-plan-card="VIP">
         <div class="plan-code">VIP</div>
         <div class="plan-name">VIP</div>
         <div class="plan-price">₩179,000<span>/월</span></div>
