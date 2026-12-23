@@ -999,6 +999,17 @@
               el.setAttribute("aria-disabled", "true");
               el.setAttribute("tabindex", "-1");
             }
+          } else if (window.__ATB_TEST_MODE_ADMIN_ONLY && !window.__ATB_IS_ADMIN) {
+            el.textContent = "오픈 준비 중 (PG 심사 중)";
+            el.style.opacity = "0.65";
+            el.style.cursor = "not-allowed";
+            el.style.pointerEvents = "none";
+            if (el.tagName === "BUTTON") {
+              el.disabled = true;
+            } else {
+              el.setAttribute("aria-disabled", "true");
+              el.setAttribute("tabindex", "-1");
+            }
           } else {
             const up = calcUpgradePrice(code);
             el.textContent = up
@@ -1361,12 +1372,15 @@
         const sessInit = rawInit ? JSON.parse(rawInit) : null;
         const isLoggedIn = Boolean(sessInit && sessInit.access_token && sessInit.user_id);
         const isAdmin = isLoggedIn && String(sessInit.email || "").trim().toLowerCase() === "dunjibang@gmail.com";
-        if (TEST_MODE_ADMIN_ONLY && !isAdmin) {
-          lockButtonsForReview();
-        } else if (isLoggedIn) {
+        window.__ATB_IS_ADMIN = isAdmin;
+        if (isLoggedIn) {
           lockButtonsWhileLoading();
           loadCurrentTier().then((ok) => {
-            if (!ok) return;
+            if (!ok) {
+              if (TEST_MODE_ADMIN_ONLY && !isAdmin) lockButtonsForReview();
+              return;
+            }
+            if (TEST_MODE_ADMIN_ONLY && !isAdmin) return;
             const autoTier = String(window.__ATB_AUTO_TIER || "").toUpperCase();
             window.__ATB_AUTO_TIER = "";
             if (!autoTier || !["LITE", "PRO", "VIP"].includes(autoTier)) return;
@@ -1379,6 +1393,8 @@
               setTimeout(() => startSubscribe(autoTier, targetBtn), 250);
             }
           });
+        } else if (TEST_MODE_ADMIN_ONLY) {
+          lockButtonsForReview();
         }
       } catch (_e) {
         if (TEST_MODE_ADMIN_ONLY) lockButtonsForReview();
