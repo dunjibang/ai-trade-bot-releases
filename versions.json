@@ -1,14 +1,30 @@
 {
-  "latest": "1.0.2",
+  "latest": "1.0.3",
   "min_required": "1.0.0",
   "notice": "업데이트 전 실행 중인 봇을 일시정지하거나 포지션 상태를 확인하세요.",
   "versions": [
+    {
+      "version": "1.0.3",
+      "released_at": "2026-12-23",
+      "installer_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.3/AITradeBot-Setup-1.0.3.exe",
+      "download_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.3/AITradeBot-1.0.3.zip",
+      "sha256": "6f8ac43ad82c92a98253c400248279b2d55b49bce084139acc9f1cd8f0932b66",
+      "size_mb": 61.03,
+      "rollback_allowed": true,
+      "changelog": [
+        "자동 로그아웃 방지 및 앱·웹(요금제 페이지) 연동 시 로그인 세션 유지 안정화",
+        "FREE 등급 모의투자 전용 정책 적용 (실전 신규 진입 차단, 보유 포지션 청산만 허용)",
+        "회원 등급·세션 새로고침 시 상단 상태 바 및 보유종목 화면 즉시 동기화",
+        "회원 창 UI 개선 및 고객센터·Upbit·Bybit 바로가기 추가",
+        "요금제 페이지 전반적인 안정성 개선"
+      ]
+    },
     {
       "version": "1.0.2",
       "released_at": "2026-12-21",
       "installer_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.2/AITradeBot-Setup-1.0.2.exe",
       "download_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.2/AITradeBot-1.0.2.zip",
-      "sha256": "cba21a72fb51b79268226f52d8e8850d5dae28cb8e88baff884e5c0bbc7d9a87",
+      "sha256": "17a0c541461a8a2ca456de02bad984c646244caba57605f568d9ed5152af3661",
       "size_mb": 61.03,
       "rollback_allowed": true,
       "changelog": [
