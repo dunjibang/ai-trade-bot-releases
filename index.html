@@ -1838,7 +1838,28 @@
       if (btnClose) btnClose.addEventListener("click", closeAuth);
       if (suClose) suClose.addEventListener("click", closeAuth);
       if (accCloseBtn) accCloseBtn.addEventListener("click", closeAuth);
-      if (btnOpenForgot) btnOpenForgot.addEventListener("click", () => openAuth("forgot"));
+      if (btnOpenForgot) {
+        btnOpenForgot.addEventListener("click", async () => {
+          const email = (document.getElementById("idx-email")?.value || "").trim();
+          if (email) {
+            btnOpenForgot.disabled = true;
+            setMsg(loginMsg, "가입 여부를 확인하고 있습니다...", "info");
+            try {
+              const exists = await checkEmailExists(email);
+              if (exists === false) {
+                switchTab("signup");
+                const suEmailEl = document.getElementById("su-email");
+                if (suEmailEl) suEmailEl.value = email;
+                setMsg(suMsg, "가입되지 않았거나 탈퇴한 이메일입니다. 회원가입을 진행해 주세요.", "info");
+                return;
+              }
+            } finally {
+              btnOpenForgot.disabled = false;
+            }
+          }
+          openAuth("forgot");
+        });
+      }
       if (fpBackBtn) fpBackBtn.addEventListener("click", () => {
         const s = getSession();
         if (s && s.access_token) switchTab("account");
@@ -2017,8 +2038,15 @@
           fpSendBtn.disabled = true;
           recoveryToken = "";
           fpPwBox.style.display = "none";
-          setMsg(fpMsg, "재설정 인증번호 발송 중...", "info");
+          fpOtpBox.classList.remove("show");
+          setMsg(fpMsg, "가입 여부를 확인하고 있습니다...", "info");
           try {
+            const exists = await checkEmailExists(email);
+            if (exists === false) {
+              setMsg(fpMsg, "가입되지 않았거나 탈퇴한 이메일입니다.");
+              return;
+            }
+            setMsg(fpMsg, "재설정 인증번호 발송 중...", "info");
             const res = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
               method: "POST",
               headers: {
