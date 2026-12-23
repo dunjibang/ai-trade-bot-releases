@@ -710,6 +710,8 @@
 (function () {
       const PORTONE_STORE_ID = "store-644bfbc3-b7c5-4655-ac16-5090ac3df18e";
       const PORTONE_CHANNEL_KEY = "channel-key-e0b12d7b-d067-478a-bd2b-ae64aa10087f";
+      const SUPABASE_URL = "https://bclefyukusfssatjbkdl.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_TFyCdwsdIi8ETnmCJIL6gw_M9-izLu-";
       const BILLING_FN_URL = "https://bclefyukusfssatjbkdl.supabase.co/functions/v1/portone-billing";
       const SESSION_KEY = "aitradebot_web_session";
       const statusEl = document.getElementById("billing-status");
@@ -1058,17 +1060,20 @@
           const raw = localStorage.getItem(SESSION_KEY);
           const sess = raw ? JSON.parse(raw) : null;
           if (!sess || !sess.refresh_token) return null;
-          const resp = await fetch(BILLING_FN_URL, {
+          // Edge Function의 JWT 게이트웨이를 거치지 않고 Supabase Auth에 직접 갱신 요청
+          const resp = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Content-Type": "application/json",
+            },
             body: JSON.stringify({
-              action: "refresh_session",
               refresh_token: sess.refresh_token,
             }),
           });
           if (!resp.ok) return null;
           const data = await resp.json().catch(() => ({}));
-          if (!data.ok || !data.access_token) return null;
+          if (!data.access_token) return null;
           const updated = Object.assign({}, sess, {
             access_token: data.access_token,
             refresh_token: data.refresh_token || sess.refresh_token,
