@@ -881,7 +881,10 @@
           } else if (currentRefund && currentRefund.reason) {
             refundSecEl.style.display = "block";
             refundBtnEl.style.display = "none";
-            refundNoteEl.textContent = currentRefund.reason + " 환불 문의: support@aitradebot.kr";
+            const rText = String(currentRefund.reason || "").includes("사용 이력")
+              ? "실전 자동 진입 사용 이력이 없을 경우에만 청약 철회가 가능합니다."
+              : currentRefund.reason;
+            refundNoteEl.textContent = rText;
           } else {
             refundSecEl.style.display = "none";
           }
