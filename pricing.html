@@ -1236,8 +1236,16 @@
           });
 
           if (!issueResp || issueResp.code != null || !issueResp.billingKey) {
-            const errMsg = (issueResp && (issueResp.message || issueResp.pgMessage)) || "카드 등록이 취소되었거나 실패했습니다.";
-            showStatus("결제 취소/오류: " + errMsg, "err");
+            const rawMsg = String((issueResp && (issueResp.message || issueResp.pgMessage)) || "결제수단 등록을 취소하였습니다.");
+            const cleanMsg = rawMsg.replace(/^\[[^\]]+\]\s*/, "").trim();
+            const isUserCancel =
+              (issueResp && issueResp.pgCode === "PAY_PROCESS_CANCELED") ||
+              cleanMsg.includes("취소");
+            if (isUserCancel) {
+              showStatus(cleanMsg || "결제수단 등록을 취소하였습니다.", "info");
+            } else {
+              showStatus("결제 오류: " + (cleanMsg || rawMsg), "err");
+            }
             return;
           }
 
