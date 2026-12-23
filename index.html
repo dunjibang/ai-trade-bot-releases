@@ -1925,6 +1925,7 @@
             const nickname = await fetchNickname(body.user.id, body.access_token, metaNick);
             setSession({
               access_token: body.access_token,
+              refresh_token: body.refresh_token || "",
               user_id: body.user.id,
               email: body.user.email || email,
               nickname,
