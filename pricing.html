@@ -648,19 +648,15 @@
     </div>
   </div>
 
-  <div class="legal-modal-bg" id="sub-manage-modal-bg" role="dialog" aria-modal="true" aria-label="구독 변경 및 해지">
+  <div class="legal-modal-bg" id="sub-manage-modal-bg" role="dialog" aria-modal="true" aria-label="구독 해지 및 환불">
     <div class="legal-modal" style="max-width:460px;">
       <div class="legal-modal-head">
-        <div style="font-size:15.5px;font-weight:800;color:#f8fafc;">구독 변경 · 해지</div>
+        <div style="font-size:15.5px;font-weight:800;color:#f8fafc;">구독 해지 · 환불</div>
         <button type="button" class="legal-close" id="sub-manage-close" aria-label="닫기">&times;</button>
       </div>
       <div class="legal-body" style="padding:18px 20px;">
-        <p id="sub-manage-desc" style="margin:0 0 16px;font-size:13px;color:#cbd5e1;line-height:1.6;"></p>
-        <div id="sub-manage-downgrade-sec" style="margin-bottom:18px;">
-          <div style="font-size:12.5px;font-weight:800;color:#94a3b8;margin-bottom:8px;">다음 결제일부터 하위 등급으로 변경</div>
-          <div id="sub-manage-downgrades"></div>
-        </div>
-        <div style="padding-top:14px;border-top:1px solid #223041;">
+        <p id="sub-manage-desc" style="margin:0 0 14px;font-size:13px;color:#cbd5e1;line-height:1.6;"></p>
+        <div>
           <div style="font-size:12.5px;font-weight:800;color:#94a3b8;margin-bottom:8px;">정기결제 중단</div>
           <button type="button" id="sub-manage-cancel-btn" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid #7f1d1d;background:rgba(127,29,29,0.28);color:#fca5a5;font-size:13.5px;font-weight:700;cursor:pointer;">정기결제 해지하기</button>
           <p style="margin:8px 0 0;font-size:12px;color:#94a3b8;line-height:1.5;">해지해도 다음 결제일부터만 청구가 중단되며, 남은 만료일까지는 정상 이용할 수 있습니다.</p>
@@ -841,8 +837,8 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "plan-card-cancel-btn";
-        btn.textContent = "해지/변경";
-        btn.title = "구독 변경 또는 해지";
+        btn.textContent = "해지";
+        btn.title = "구독 해지 또는 환불";
         btn.addEventListener("click", () => openSubManageModal());
         card.appendChild(btn);
       }
@@ -855,48 +851,13 @@
       function openSubManageModal() {
         const bg = document.getElementById("sub-manage-modal-bg");
         const descEl = document.getElementById("sub-manage-desc");
-        const listEl = document.getElementById("sub-manage-downgrades");
-        const sectionEl = document.getElementById("sub-manage-downgrade-sec");
         const cancelBtn = document.getElementById("sub-manage-cancel-btn");
-        if (!bg || !listEl || !cancelBtn) return;
+        if (!bg || !cancelBtn) return;
 
         const expText = formatDate(currentExpiresAt);
-        const curRank = (currentTier in TIER_RANK) ? TIER_RANK[currentTier] : 0;
-        const pendingTier = currentSub && currentSub.status === "active" && currentSub.pending_tier
-          ? String(currentSub.pending_tier).toUpperCase()
-          : "";
-
         if (descEl) {
-          descEl.textContent = "현재 " + currentTier + " 등급 이용 중입니다. 만료일(" + expText + ")까지는 현재 등급 혜택이 그대로 유지됩니다.";
+          descEl.textContent = "현재 " + currentTier + " 등급 이용 중입니다. 만료일(" + expText + ")까지는 현재 등급 혜택이 그대로 유지됩니다. 하위 등급 이용을 원하시면 해지 후 만료일에 원하시는 등급으로 다시 결제해 주세요.";
         }
-
-        listEl.innerHTML = "";
-        const lowerTiers = ["PRO", "LITE"].filter(t => TIER_RANK[t] < curRank);
-        if (sectionEl) sectionEl.style.display = lowerTiers.length > 0 ? "block" : "none";
-
-        lowerTiers.forEach(t => {
-          const price = Number(currentTierPrices[t] || 0);
-          const priceText = price > 0 ? ("₩" + price.toLocaleString("ko-KR") + "/월") : "";
-          const rowBtn = document.createElement("button");
-          rowBtn.type = "button";
-          rowBtn.style.cssText = "width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:10px;border:1px solid #334155;background:#16202e;color:#f8fafc;font-size:13.5px;font-weight:700;cursor:pointer;margin-bottom:8px;";
-          if (pendingTier === t) {
-            rowBtn.style.borderColor = "#a16207";
-            rowBtn.style.background = "rgba(247,166,0,0.12)";
-            rowBtn.innerHTML = '<span>' + t + ' <span style="color:#fde68a;font-size:12px;">(변경 예약됨)</span></span><span style="color:#fde68a;font-size:12px;">예약 취소</span>';
-            rowBtn.addEventListener("click", async () => {
-              closeSubManageModal();
-              await cancelDowngrade();
-            });
-          } else {
-            rowBtn.innerHTML = '<span>다음 달부터 <strong>' + t + '</strong>로 변경</span><span style="color:#94a3b8;font-size:12.5px;">' + priceText + '</span>';
-            rowBtn.addEventListener("click", async () => {
-              closeSubManageModal();
-              await scheduleDowngrade(t);
-            });
-          }
-          listEl.appendChild(rowBtn);
-        });
 
         cancelBtn.onclick = async () => {
           closeSubManageModal();
@@ -1193,7 +1154,7 @@
         } finally {
           if (triggerBtn && triggerBtn.isConnected) {
             triggerBtn.disabled = false;
-            triggerBtn.textContent = "해지/변경";
+            triggerBtn.textContent = "해지";
           }
         }
       }
@@ -1333,14 +1294,7 @@
         btn.style.cursor = "pointer";
         btn.style.width = "100%";
         btn.addEventListener("click", () => {
-          const target = btn.dataset.subscribeTier;
-          const curRank = (currentTier in TIER_RANK) ? TIER_RANK[currentTier] : 0;
-          const tgtRank = (target in TIER_RANK) ? TIER_RANK[target] : 0;
-          if (curRank > 0 && tgtRank > 0 && tgtRank < curRank && currentSub && currentSub.status === "active") {
-            scheduleDowngrade(target);
-          } else {
-            startSubscribe(target, btn);
-          }
+          startSubscribe(btn.dataset.subscribeTier, btn);
         });
       });
 
