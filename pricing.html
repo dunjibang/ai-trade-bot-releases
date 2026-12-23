@@ -27,6 +27,9 @@
               email: String(p.email || ""),
               nickname: String(p.nickname || ""),
             }));
+            if (["LITE", "PRO", "VIP"].includes(String(p.auto_tier || "").toUpperCase())) {
+              window.__ATB_AUTO_TIER = String(p.auto_tier).toUpperCase();
+            }
           }
           try {
             history.replaceState(null, "", location.pathname + location.search);
@@ -34,22 +37,6 @@
         }
       } catch (_ssoErr) {}
 
-      try {
-        const raw = localStorage.getItem(SESSION_KEY);
-        const s = raw ? JSON.parse(raw) : null;
-        const ok = Boolean(
-          s &&
-          s.access_token &&
-          s.user_id &&
-          String(s.email || "").trim().toLowerCase() === "dunjibang@gmail.com"
-        );
-        if (!ok) {
-          alert("요금제 페이지는 현재 준비중입니다.");
-          location.replace("./");
-        }
-      } catch (_e) {
-        location.replace("./");
-      }
     })();
   </script>
   <style>
@@ -540,7 +527,7 @@
           <li>AI 2단계 검수 · 고래 수급 · 차트 조회</li>
           <li>실전 신규 진입 불가 (보유 포지션 청산만 가능) · 1PC</li>
         </ul>
-        <a class="plan-btn" href="./#download" data-tier-btn="FREE">무료로 시작하기</a>
+        <a class="plan-btn" href="./#signup" data-tier-btn="FREE">무료로 시작하기</a>
       </div>
 
       <div class="plan-card tier-lite" data-plan-card="LITE">
@@ -1028,7 +1015,7 @@
               el.removeAttribute("aria-disabled");
               el.removeAttribute("tabindex");
             }
-          } else if (rank > 0 && elRank <= rank) {
+          } else if (elRank <= rank) {
             if (elRank === rank) {
               el.textContent = "현재 이용 중";
             } else if (isLowerPaid && isActiveSub && pendingTier === code) {
@@ -1347,6 +1334,16 @@
         });
       }
 
+      function lockButtonsForReview() {
+        document.querySelectorAll("[data-subscribe-tier]").forEach(btn => {
+          btn.disabled = true;
+          btn.textContent = "오픈 준비 중 (PG 심사 중)";
+          btn.style.opacity = "0.65";
+          btn.style.cursor = "not-allowed";
+          btn.style.pointerEvents = "none";
+        });
+      }
+
       function lockButtonsWhileLoading() {
         document.querySelectorAll("[data-subscribe-tier]").forEach(btn => {
           btn.disabled = true;
@@ -1358,15 +1355,33 @@
       }
 
       renderNavAuth();
+      const TEST_MODE_ADMIN_ONLY = true; // 실전 PG 키 전환 시 false로 변경
       try {
         const rawInit = localStorage.getItem(SESSION_KEY);
         const sessInit = rawInit ? JSON.parse(rawInit) : null;
-        if (sessInit && sessInit.access_token && sessInit.user_id) {
+        const isLoggedIn = Boolean(sessInit && sessInit.access_token && sessInit.user_id);
+        const isAdmin = isLoggedIn && String(sessInit.email || "").trim().toLowerCase() === "dunjibang@gmail.com";
+        if (TEST_MODE_ADMIN_ONLY && !isAdmin) {
+          lockButtonsForReview();
+        } else if (isLoggedIn) {
           lockButtonsWhileLoading();
-          loadCurrentTier();
+          loadCurrentTier().then((ok) => {
+            if (!ok) return;
+            const autoTier = String(window.__ATB_AUTO_TIER || "").toUpperCase();
+            window.__ATB_AUTO_TIER = "";
+            if (!autoTier || !["LITE", "PRO", "VIP"].includes(autoTier)) return;
+            const curRank = (currentTier in TIER_RANK) ? TIER_RANK[currentTier] : 0;
+            const tgtRank = (autoTier in TIER_RANK) ? TIER_RANK[autoTier] : 0;
+            if (curRank > 0 && tgtRank <= curRank) return;
+            const targetBtn = document.querySelector('[data-subscribe-tier="' + autoTier + '"]');
+            if (targetBtn && !targetBtn.disabled) {
+              showStatus(autoTier + " 카드 등록창을 열고 있습니다...", "info");
+              setTimeout(() => startSubscribe(autoTier, targetBtn), 250);
+            }
+          });
         }
       } catch (_e) {
-        loadCurrentTier();
+        if (TEST_MODE_ADMIN_ONLY) lockButtonsForReview();
       }
     })();
 
