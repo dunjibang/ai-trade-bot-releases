@@ -326,8 +326,10 @@
       text-align: center;
       padding: 11px 12px;
       border-radius: 10px;
+      font-family: inherit;
       font-size: 13px;
       font-weight: 800;
+      line-height: 1.4;
       text-decoration: none;
       border: 1px solid #334155;
       background: rgba(30, 41, 59, 0.78);
@@ -338,6 +340,16 @@
     .plan-btn:hover {
       background: rgba(51, 65, 85, 0.92);
       border-color: #64748b;
+    }
+    .plan-btn:disabled,
+    .plan-btn[aria-disabled="true"] {
+      color: #e2e8f0;
+      -webkit-text-fill-color: #e2e8f0;
+      background: rgba(30, 41, 59, 0.78);
+      border-color: #334155;
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
     }
     .pricing-note {
       margin-top: 20px;
