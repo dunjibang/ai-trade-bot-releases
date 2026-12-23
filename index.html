@@ -1707,49 +1707,6 @@
         syncUI();
       }
 
-      function isPricingAllowed() {
-        const s = getSession();
-        return Boolean(
-          s &&
-          s.access_token &&
-          s.user_id &&
-          String(s.email || "").trim().toLowerCase() === "dunjibang@gmail.com"
-        );
-      }
-
-      const navPricingLink = document.getElementById("nav-pricing-link");
-      if (navPricingLink) {
-        navPricingLink.addEventListener("click", (e) => {
-          if (!isPricingAllowed()) {
-            e.preventDefault();
-            showPricingPrepPopup();
-          }
-        });
-      }
-
-      function showPricingPrepPopup() {
-        let bg = document.getElementById("pricing-prep-bg");
-        if (!bg) {
-          bg = document.createElement("div");
-          bg.id = "pricing-prep-bg";
-          bg.style.cssText = "position:fixed;inset:0;z-index:120;background:rgba(2,6,23,0.75);display:flex;align-items:center;justify-content:center;padding:20px;";
-          bg.innerHTML = `
-            <div style="width:min(340px,100%);background:#111827;border:1px solid #334155;border-radius:14px;padding:24px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.5);">
-              <div style="font-size:28px;margin-bottom:8px;">🚧</div>
-              <div style="font-size:17px;font-weight:800;color:#f8fafc;margin-bottom:6px;">준비중입니다</div>
-              <div style="font-size:13px;color:#94a3b8;line-height:1.5;margin-bottom:18px;">요금제 및 정기결제 페이지는 현재 준비중입니다.<br />오픈 전까지 무료 베타로 먼저 체험해 보세요.</div>
-              <button type="button" id="pricing-prep-close" style="padding:9px 24px;border-radius:8px;border:none;background:#f7a600;color:#111827;font-size:13px;font-weight:800;cursor:pointer;">확인</button>
-            </div>
-          `;
-          document.body.appendChild(bg);
-          bg.addEventListener("click", (ev) => {
-            if (ev.target === bg || ev.target.id === "pricing-prep-close") {
-              bg.style.display = "none";
-            }
-          });
-        }
-        bg.style.display = "flex";
-      }
 
       function syncUI() {
         const s = getSession();
@@ -1898,6 +1855,13 @@
       document.addEventListener("keydown", (ev) => {
         if (ev.key === "Escape" && backdrop && backdrop.classList.contains("open")) closeAuth();
       });
+      if (location.hash === "#signup") {
+        const curSess = getSession();
+        if (!(curSess && curSess.access_token)) {
+          openAuth("signup");
+        }
+        try { history.replaceState(null, "", location.pathname + location.search); } catch (_e) {}
+      }
 
       // 로그인 처리
       if (loginForm) {
