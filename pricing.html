@@ -826,7 +826,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "plan-card-cancel-btn";
-        btn.textContent = "해지";
+        btn.textContent = "해지/변경";
         btn.title = "구독 변경 또는 해지";
         btn.addEventListener("click", () => openSubManageModal());
         card.appendChild(btn);
@@ -1002,20 +1002,8 @@
           const code = el.dataset.tierBtn || el.dataset.subscribeTier;
           const elRank = (code in TIER_RANK) ? TIER_RANK[code] : 0;
           const isLowerPaid = rank > 0 && elRank > 0 && elRank < rank;
-          const canScheduleDowngrade = isLowerPaid && isActiveSub && pendingTier !== code;
 
-          if (canScheduleDowngrade) {
-            el.textContent = "다음 달부터 " + code + " 변경";
-            el.style.opacity = "";
-            el.style.cursor = "pointer";
-            el.style.pointerEvents = "";
-            if (el.tagName === "BUTTON") {
-              el.disabled = false;
-            } else {
-              el.removeAttribute("aria-disabled");
-              el.removeAttribute("tabindex");
-            }
-          } else if (elRank <= rank) {
+          if (elRank <= rank) {
             if (elRank === rank) {
               el.textContent = "현재 이용 중";
             } else if (isLowerPaid && isActiveSub && pendingTier === code) {
@@ -1159,7 +1147,7 @@
         } finally {
           if (triggerBtn && triggerBtn.isConnected) {
             triggerBtn.disabled = false;
-            triggerBtn.textContent = "해지";
+            triggerBtn.textContent = "해지/변경";
           }
         }
       }
