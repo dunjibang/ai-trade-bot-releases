@@ -1892,8 +1892,17 @@
           const password = document.getElementById("idx-pw").value;
           if (!email || !password) return;
           btnLoginSubmit.disabled = true;
-          setMsg(loginMsg, "로그인 확인 중...", "info");
+          setMsg(loginMsg, "가입 여부를 확인하고 있습니다...", "info");
           try {
+            const exists = await checkEmailExists(email);
+            if (exists === false) {
+              switchTab("signup");
+              const suEmailEl = document.getElementById("su-email");
+              if (suEmailEl) suEmailEl.value = email;
+              setMsg(suMsg, "가입하지 않았거나 탈퇴한 이메일입니다. 회원가입을 진행해 주세요.", "info");
+              return;
+            }
+            setMsg(loginMsg, "로그인 확인 중...", "info");
             const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
               method: "POST",
               headers: {
