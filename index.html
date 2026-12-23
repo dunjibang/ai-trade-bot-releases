@@ -1850,7 +1850,7 @@
                 switchTab("signup");
                 const suEmailEl = document.getElementById("su-email");
                 if (suEmailEl) suEmailEl.value = email;
-                setMsg(suMsg, "가입되지 않았거나 탈퇴한 이메일입니다. 회원가입을 진행해 주세요.", "info");
+                setMsg(suMsg, "가입하지 않았거나 탈퇴한 이메일입니다. 회원가입을 진행해 주세요.", "info");
                 return;
               }
             } finally {
@@ -2043,7 +2043,7 @@
           try {
             const exists = await checkEmailExists(email);
             if (exists === false) {
-              setMsg(fpMsg, "가입되지 않았거나 탈퇴한 이메일입니다.");
+              setMsg(fpMsg, "가입하지 않았거나 탈퇴한 이메일입니다.");
               return;
             }
             setMsg(fpMsg, "재설정 인증번호 발송 중...", "info");
