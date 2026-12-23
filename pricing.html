@@ -472,6 +472,7 @@
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <button type="button" id="btn-cancel-downgrade" style="display:none;padding:8px 13px;border-radius:9px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;font-size:12.5px;font-weight:700;cursor:pointer;">변경 예약 취소</button>
+        <button type="button" id="btn-refund-unused" style="display:none;padding:8px 13px;border-radius:9px;border:1px solid #b45309;background:rgba(180,83,9,0.22);color:#fde68a;font-size:12.5px;font-weight:700;cursor:pointer;">7일 이내 전액 환불</button>
       </div>
     </div>
 
@@ -626,6 +627,11 @@
           <button type="button" id="sub-manage-cancel-btn" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid #7f1d1d;background:rgba(127,29,29,0.28);color:#fca5a5;font-size:13.5px;font-weight:700;cursor:pointer;">정기결제 해지하기</button>
           <p style="margin:8px 0 0;font-size:12px;color:#94a3b8;line-height:1.5;">해지해도 다음 결제일부터만 청구가 중단되며, 남은 만료일까지는 정상 이용할 수 있습니다.</p>
         </div>
+        <div id="sub-manage-refund-sec" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid #223041;">
+          <div style="font-size:12.5px;font-weight:800;color:#94a3b8;margin-bottom:8px;">청약철회 (7일 이내 미사용)</div>
+          <button type="button" id="sub-manage-refund-btn" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid #b45309;background:rgba(180,83,9,0.22);color:#fde68a;font-size:13.5px;font-weight:700;cursor:pointer;">7일 이내 미사용 전액 환불</button>
+          <p id="sub-manage-refund-note" style="margin:8px 0 0;font-size:12px;color:#94a3b8;line-height:1.5;"></p>
+        </div>
       </div>
     </div>
   </div>
@@ -680,11 +686,14 @@
       let currentExpiresAt = null;
       let currentTierPrices = {};
       let currentSub = null;
+      let currentRefund = null;
       const subPanelEl = document.getElementById("sub-status-panel");
       const subTierBadgeEl = document.getElementById("sub-tier-badge");
       const subStateBadgeEl = document.getElementById("sub-state-badge");
       const subDetailTextEl = document.getElementById("sub-detail-text");
       const btnCancelDowngrade = document.getElementById("btn-cancel-downgrade");
+      const btnRefundUnused = document.getElementById("btn-refund-unused");
+      if (btnRefundUnused) btnRefundUnused.addEventListener("click", () => refundUnusedPayment(btnRefundUnused));
 
       function showStatus(msg, tone) {
         if (!statusEl) return;
@@ -760,6 +769,14 @@
         }
 
         if (btnCancelDowngrade) btnCancelDowngrade.style.display = (isActive && pendingTier) ? "inline-block" : "none";
+        if (btnRefundUnused) {
+          if (currentRefund && currentRefund.eligible) {
+            btnRefundUnused.style.display = "inline-block";
+            btnRefundUnused.textContent = "7일 이내 전액 환불 (₩" + Number(currentRefund.amount_krw || 0).toLocaleString("ko-KR") + ")";
+          } else {
+            btnRefundUnused.style.display = "none";
+          }
+        }
         renderCardCancelButton(isActive);
       }
 
@@ -833,7 +850,74 @@
           await cancelSubscription();
         };
 
+        const refundSecEl = document.getElementById("sub-manage-refund-sec");
+        const refundBtnEl = document.getElementById("sub-manage-refund-btn");
+        const refundNoteEl = document.getElementById("sub-manage-refund-note");
+        if (refundSecEl && refundBtnEl && refundNoteEl) {
+          if (currentRefund && currentRefund.eligible) {
+            refundSecEl.style.display = "block";
+            refundBtnEl.style.display = "block";
+            const amt = Number(currentRefund.amount_krw || 0);
+            refundBtnEl.textContent = "7일 이내 미사용 전액 환불 (₩" + amt.toLocaleString("ko-KR") + ")";
+            refundNoteEl.textContent = "카드 결제가 즉시 취소되며, 등급은 FREE로 바로 환원됩니다.";
+            refundBtnEl.onclick = async () => {
+              closeSubManageModal();
+              await refundUnusedPayment(refundBtnEl);
+            };
+          } else if (currentRefund && currentRefund.reason) {
+            refundSecEl.style.display = "block";
+            refundBtnEl.style.display = "none";
+            refundNoteEl.textContent = currentRefund.reason + " 환불 문의: support@aitradebot.kr";
+          } else {
+            refundSecEl.style.display = "none";
+          }
+        }
+
         bg.classList.add("open");
+      }
+
+      async function refundUnusedPayment(triggerBtn) {
+        if (!currentRefund || !currentRefund.eligible) {
+          showStatus((currentRefund && currentRefund.reason) || "환불 가능한 미사용 결제 건이 없습니다.", "err");
+          return;
+        }
+        const amtText = "₩" + Number(currentRefund.amount_krw || 0).toLocaleString("ko-KR");
+        const confirmed = window.confirm(
+          "최근 결제 건(" + amtText + ")을 전액 환불(카드 취소)할까요?\n환불 즉시 정기결제가 종료되고 등급이 FREE로 변경됩니다."
+        );
+        if (!confirmed) return;
+        const topBtn = document.getElementById("btn-refund-unused");
+        const targetBtn = triggerBtn || topBtn;
+        const origText = targetBtn ? targetBtn.textContent : "";
+        if (topBtn) {
+          topBtn.disabled = true;
+          topBtn.textContent = "환불 처리 중...";
+        }
+        if (targetBtn && targetBtn !== topBtn) {
+          targetBtn.disabled = true;
+          targetBtn.textContent = "환불 처리 중...";
+        }
+        try {
+          const res = await callBillingAction("refund_unused");
+          if (!res.ok) {
+            showStatus("환불 실패: " + ((res.data && res.data.error) || ("HTTP " + res.status)), "err");
+            return;
+          }
+          const refunded = Number((res.data && res.data.refunded_amount_krw) || currentRefund.amount_krw || 0);
+          showStatus("전액 환불 완료! ₩" + refunded.toLocaleString("ko-KR") + " 카드 취소 접수 및 FREE 등급으로 전환되었습니다.", "ok");
+          await loadCurrentTier();
+        } catch (err) {
+          showStatus("오류: " + (err && err.message ? err.message : String(err)), "err");
+        } finally {
+          if (topBtn && topBtn.isConnected) {
+            topBtn.disabled = false;
+            topBtn.textContent = "7일 이내 전액 환불";
+          }
+          if (targetBtn && targetBtn !== topBtn && targetBtn.isConnected) {
+            targetBtn.disabled = false;
+            targetBtn.textContent = origText;
+          }
+        }
       }
 
       const subManageBg = document.getElementById("sub-manage-modal-bg");
@@ -862,13 +946,14 @@
         return null;
       }
 
-      function applyTierButtons(tierCode, expiresAt, tierPrices, sub) {
+      function applyTierButtons(tierCode, expiresAt, tierPrices, sub, refund) {
         const t = String(tierCode || "FREE").toUpperCase();
         const rank = (t in TIER_RANK) ? TIER_RANK[t] : 0;
         currentTier = (t in TIER_RANK) ? t : "FREE";
         if (expiresAt !== undefined) currentExpiresAt = expiresAt;
         if (tierPrices && typeof tierPrices === "object") currentTierPrices = tierPrices;
         if (sub !== undefined) currentSub = sub;
+        if (refund !== undefined) currentRefund = refund;
 
         const isActiveSub = Boolean(currentSub && currentSub.status === "active");
         const pendingTier = isActiveSub && currentSub && currentSub.pending_tier
@@ -1003,7 +1088,7 @@
           }
           const data = await resp.json().catch(() => ({}));
           if (resp.ok && data.ok && data.tier) {
-            applyTierButtons(data.tier, data.tier_expires_at, data.tier_prices, data.subscription || null);
+            applyTierButtons(data.tier, data.tier_expires_at, data.tier_prices, data.subscription || null, data.refund || null);
             return true;
           }
           return true;
