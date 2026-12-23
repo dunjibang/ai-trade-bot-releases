@@ -736,8 +736,21 @@
       function showStatus(msg, tone) {
         if (!statusEl) return;
         statusEl.style.display = "block";
-        statusEl.style.borderColor = tone === "ok" ? "#22c55e" : tone === "err" ? "#ef4444" : "#f7a600";
-        statusEl.style.color = tone === "ok" ? "#86efac" : tone === "err" ? "#fca5a5" : "#fde68a";
+        const tierPalette = {
+          LITE: { border: "#38bdf8", color: "#7dd3fc", bg: "rgba(56, 189, 248, 0.08)" },
+          PRO:  { border: "#34d399", color: "#6ee7b7", bg: "rgba(52, 211, 153, 0.08)" },
+          VIP:  { border: "#f7a600", color: "#fde68a", bg: "rgba(247, 166, 0, 0.08)" },
+        };
+        const t = tierPalette[String(tone || "").toUpperCase()];
+        if (t) {
+          statusEl.style.borderColor = t.border;
+          statusEl.style.color = t.color;
+          statusEl.style.background = t.bg;
+        } else {
+          statusEl.style.borderColor = tone === "ok" ? "#22c55e" : tone === "err" ? "#ef4444" : "#f7a600";
+          statusEl.style.color = tone === "ok" ? "#86efac" : tone === "err" ? "#fca5a5" : "#fde68a";
+          statusEl.style.background = "#111822";
+        }
         statusEl.textContent = msg;
       }
 
@@ -1067,6 +1080,30 @@
         }
       }
 
+      function forceAutoLogout() {
+        try { localStorage.removeItem(SESSION_KEY); } catch (_e) {}
+        currentTier = "FREE";
+        currentExpiresAt = null;
+        currentSub = null;
+        currentRefund = null;
+        if (subPanelEl) subPanelEl.style.display = "none";
+        document.querySelectorAll(".plan-card-cancel-btn").forEach(el => el.remove());
+        renderNavAuth();
+        if (typeof lockButtonsForReview === "function" && window.__ATB_TEST_MODE_ADMIN_ONLY) {
+          lockButtonsForReview();
+        } else {
+          document.querySelectorAll("[data-subscribe-tier]").forEach(btn => {
+            const code = btn.dataset.subscribeTier;
+            btn.disabled = false;
+            btn.textContent = DEFAULT_LABEL[code] || btn.textContent;
+            btn.style.opacity = "";
+            btn.style.cursor = "pointer";
+            btn.style.pointerEvents = "";
+          });
+        }
+        showStatus("로그인 세션이 만료되었습니다. 다시 로그인해 주세요.", "err");
+      }
+
       async function callBillingAction(action, payload, allowRetry) {
         if (allowRetry === undefined) allowRetry = true;
         const raw = localStorage.getItem(SESSION_KEY);
@@ -1082,9 +1119,13 @@
           },
           body: JSON.stringify(Object.assign({ action: action }, payload || {})),
         });
-        if (resp.status === 401 && allowRetry) {
-          const refreshed = await refreshWebSession();
-          if (refreshed) return callBillingAction(action, payload, false);
+        if (resp.status === 401) {
+          if (allowRetry) {
+            const refreshed = await refreshWebSession();
+            if (refreshed) return callBillingAction(action, payload, false);
+          }
+          forceAutoLogout();
+          return { ok: false, status: 401, data: { error: "로그인 세션이 만료되었습니다. 다시 로그인해 주세요." } };
         }
         const data = await resp.json().catch(() => ({}));
         return { ok: resp.ok && Boolean(data.ok), status: resp.status, data: data };
@@ -1109,7 +1150,7 @@
               const refreshed = await refreshWebSession();
               if (refreshed) return loadCurrentTier(false);
             }
-            showStatus("로그인 세션이 만료되었습니다. 홈페이지에서 다시 로그인해 주세요.", "err");
+            forceAutoLogout();
             return false;
           }
           const data = await resp.json().catch(() => ({}));
@@ -1267,7 +1308,7 @@
             : "";
           showStatus(
             "테스트 결제 완료! " + data.tier + " 등급 반영 (만료일: " + expDate + ", 결제금액: ₩" + Number(data.amount_krw).toLocaleString("ko-KR") + creditNote + ")",
-            "ok"
+            String(data.tier || "ok").toUpperCase()
           );
           await loadCurrentTier();
         } catch (err) {
@@ -1352,6 +1393,7 @@
 
       renderNavAuth();
       const TEST_MODE_ADMIN_ONLY = true; // 실전 PG 키 전환 시 false로 변경
+      window.__ATB_TEST_MODE_ADMIN_ONLY = TEST_MODE_ADMIN_ONLY;
       try {
         const rawInit = localStorage.getItem(SESSION_KEY);
         const sessInit = rawInit ? JSON.parse(rawInit) : null;
