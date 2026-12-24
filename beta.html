@@ -294,17 +294,22 @@
 
   <main class="wrap">
     <section class="hero-card">
-      <div class="badge">FREE BETA · 무료 베타 테스터 모집</div>
-      <h1>바이비트(Bybit) 모의투자로<br />AI Trade Bot을 먼저 써보세요</h1>
+      <div class="badge">BETA 1기 · 모의 베타 이벤트</div>
+      <h1>30일 모의투자로 안전하게 체험하고<br />유료 구독 평생 할인 혜택을 받으세요</h1>
       <p class="lead">
-        AI Trade Bot은 Windows용으로, AI가 시장의 흐름을 파악하여 진입과 청산을 하는 자동매매 보조 프로그램(ATS)입니다.<br />
-        과장된 수익 홍보 없이, <strong>모의투자(Demo) 환경에서 전 기능을 무료로 체험</strong>하시고
-        솔직한 사용 후기와 개선 의견을 들려주실 초기 테스터분들을 모십니다.
+        실전 자금 손실 위험 없이 <strong>모의투자(Demo) 환경에서 30일간 자동거래를 체험</strong>하고,<br />
+        모의 거래 기록과 솔직한 사용 후기를 홈페이지 후기 게시판에 남겨주신 참여 회원님께<br />
+        관리자 확인 후 <strong>정식 유료 구독(LITE/PRO/VIP) 평생 할인(기본 30%)</strong>을 드립니다.
       </p>
-      <div class="cta-row">
-        <a id="beta-dl-btn" class="btn btn-primary" href="./releases.html">⬇ 무료 베타 프로그램 받기</a>
-        <a class="btn btn-secondary" href="./reviews.html">💬 후기 남기기 / 보기</a>
+      <div id="beta-event-status" style="margin:0 0 16px;padding:12px 15px;border-radius:10px;background:rgba(11,16,22,0.72);border:1px solid #263140;font-size:13.5px;color:#e2e8f0;line-height:1.55;">
+        이벤트 현황을 불러오는 중입니다...
       </div>
+      <div class="cta-row">
+        <button id="beta-apply-btn" type="button" class="btn btn-primary" disabled>이벤트 확인 중...</button>
+        <a id="beta-dl-btn" class="btn btn-secondary" href="./releases.html">⬇ 프로그램 받기</a>
+        <a class="btn btn-secondary" href="./reviews.html">💬 모의 기록·후기 남기기</a>
+      </div>
+      <p id="beta-apply-msg" style="margin:10px 0 0;font-size:13px;color:#94a3b8;min-height:18px;"></p>
     </section>
 
     <div class="grid">
@@ -319,12 +324,12 @@
       </div>
 
       <div class="card">
-        <h2>베타 테스터 참여 혜택</h2>
+        <h2>1기 베타 참여 혜택 &amp; 조건</h2>
         <ul>
-          <li><strong>FREE 등급 모의투자 전 기능 무료 이용</strong></li>
-          <li>실시간 포착 · AI 2차 검수 · 스마트 청산 · 텔레그램 알림 무료 체험</li>
-          <li>버그 제보 및 기능 제안 시 <strong>자동 업데이트</strong>로 빠르게 반영</li>
-          <li>추후 정식 유료 등급 오픈 시 초기 참여자 혜택 안내 예정</li>
+          <li><strong>30일 모의투자(Demo) 자동거래 체험</strong> (실전 매매는 안전을 위해 차단)</li>
+          <li>후기 게시판에 <strong>모의 거래 기록(모의 기준 명시) + 사용 후기</strong> 작성</li>
+          <li>관리자 확인 완료 시 <strong>유료 구독(LITE/PRO/VIP) 평생 할인</strong> 확정</li>
+          <li>모집 기간 종료 또는 선착순 인원 마감 시 조기 종료</li>
         </ul>
       </div>
     </div>
@@ -380,6 +385,138 @@
           btn.textContent = `⬇ v${data.latest_version || ""} 무료 베타 받기`.replace("v 무료", "무료");
         }
       } catch (_e) {}
+    })();
+  </script>
+  <script>
+    (function () {
+      const SUPABASE_URL = "https://bclefyukusfssatjbkdl.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_TFyCdwsdIi8ETnmCJIL6gw_M9-izLu-";
+      const SESSION_KEY = "aitradebot_web_session";
+      const COHORT = "beta_1";
+
+      const box = document.getElementById("beta-event-status");
+      const btn = document.getElementById("beta-apply-btn");
+      const msg = document.getElementById("beta-apply-msg");
+      if (!box || !btn || !msg) return;
+
+      function getSession() {
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          const s = raw ? JSON.parse(raw) : null;
+          return (s && s.access_token && s.user_id) ? s : null;
+        } catch (_e) {
+          return null;
+        }
+      }
+
+      function fmtDate(iso) {
+        if (!iso) return "-";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return String(iso).slice(0, 10);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function headers(session) {
+        const h = {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY
+        };
+        if (session && session.access_token) {
+          h["Authorization"] = `Bearer ${session.access_token}`;
+        }
+        return h;
+      }
+
+      async function loadStatus() {
+        const session = getSession();
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_beta_event_status`, {
+            method: "POST",
+            headers: headers(session),
+            body: JSON.stringify({ p_cohort: COHORT })
+          });
+          if (!res.ok) throw new Error("status_http_" + res.status);
+          const data = await res.json();
+          if (!data || !data.ok) {
+            box.textContent = "베타 1기 이벤트 정보를 준비 중입니다.";
+            btn.disabled = true;
+            btn.textContent = "준비 중";
+            return;
+          }
+
+          const endStr = fmtDate(data.ends_at);
+          const cnt = Number(data.current_count || 0);
+          const maxP = Number(data.max_participants || 0);
+          const rem = Number(data.remaining || 0);
+
+          let statusLine = `모집 기간: ~ ${endStr} · 현재 신청: <strong>${cnt} / ${maxP}명</strong> (잔여 ${rem}명)`;
+          if (data.applied) {
+            const expStr = fmtDate(data.beta_expires_at);
+            const disc = Number(data.discount_rate || 0);
+            if (data.status === "verified" && disc > 0) {
+              statusLine += `<br /><span style="color:#4ade80;font-weight:700;">✅ 참여 인증 완료 · 유료 구독 평생 ${disc}% 할인 확정</span>`;
+            } else if (data.is_beta_active) {
+              statusLine += `<br /><span style="color:#facc15;font-weight:700;">✅ 베타 1기 신청 완료 · 모의 베타 체험 (~ ${expStr})</span>`;
+            } else {
+              statusLine += `<br /><span style="color:#94a3b8;">신청 기록이 있습니다. (모의 체험 만료일: ${expStr})</span>`;
+            }
+            btn.disabled = true;
+            btn.textContent = data.status === "verified" ? "할인 확정 완료" : "베타 1기 신청 완료";
+          } else if (data.is_closed) {
+            statusLine += `<br /><span style="color:#f87171;font-weight:700;">모집이 마감되었습니다.</span>`;
+            btn.disabled = true;
+            btn.textContent = "모집 마감";
+          } else if (!session) {
+            btn.disabled = false;
+            btn.textContent = "로그인 후 베타 1기 신청";
+            msg.textContent = "로그인(또는 무료 회원가입) 후 바로 신청하실 수 있습니다.";
+          } else {
+            btn.disabled = false;
+            btn.textContent = "🎉 베타 1기 신청하기";
+          }
+
+          box.innerHTML = statusLine;
+        } catch (_e) {
+          box.textContent = "이벤트 현황을 불러오지 못했습니다. (DB 설정 반영 후 다시 확인해 주세요.)";
+          btn.disabled = true;
+          btn.textContent = "오픈 준비 중";
+        }
+      }
+
+      btn.addEventListener("click", async function () {
+        const session = getSession();
+        if (!session) {
+          location.href = "./";
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = "신청 처리 중...";
+        msg.textContent = "";
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/apply_beta_event`, {
+            method: "POST",
+            headers: headers(session),
+            body: JSON.stringify({ p_cohort: COHORT })
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            msg.style.color = "#4ade80";
+            msg.textContent = data.message || "신청이 완료되었습니다.";
+          } else {
+            msg.style.color = "#f87171";
+            msg.textContent = (data && data.message) || "신청에 실패했습니다. 다시 시도해 주세요.";
+          }
+        } catch (_e) {
+          msg.style.color = "#f87171";
+          msg.textContent = "네트워크 오류로 신청에 실패했습니다.";
+        }
+        await loadStatus();
+      });
+
+      loadStatus();
     })();
   </script>
   <script>

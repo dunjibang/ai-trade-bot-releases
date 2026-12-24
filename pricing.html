@@ -1024,9 +1024,15 @@
             }
           } else {
             const up = calcUpgradePrice(code);
-            el.textContent = up
-              ? (code + " 업그레이드 (₩" + up.chargeKrw.toLocaleString("ko-KR") + ")")
-              : (DEFAULT_LABEL[code] || el.textContent);
+            const discRate = Number(window.__ATB_BETA_DISCOUNT_RATE || 0);
+            const discPrice = Number((currentTierPrices && currentTierPrices[code]) || 0);
+            if (up) {
+              el.textContent = code + " 업그레이드 (₩" + up.chargeKrw.toLocaleString("ko-KR") + (discRate > 0 ? ", -" + discRate + "%" : "") + ")";
+            } else if (discRate > 0 && discPrice > 0) {
+              el.textContent = code + " 평생 -" + discRate + "% (₩" + discPrice.toLocaleString("ko-KR") + ")";
+            } else {
+              el.textContent = DEFAULT_LABEL[code] || el.textContent;
+            }
             el.style.opacity = "";
             el.style.cursor = "pointer";
             el.style.pointerEvents = "";
@@ -1147,6 +1153,8 @@
           }
           const data = await resp.json().catch(() => ({}));
           if (resp.ok && data.ok && data.tier) {
+            window.__ATB_BETA_DISCOUNT_RATE = Number(data.discount_rate || 0);
+            window.__ATB_BASE_TIER_PRICES = data.base_tier_prices || {};
             applyTierButtons(data.tier, data.tier_expires_at, data.tier_prices, data.subscription || null, data.refund || null);
             return true;
           }
