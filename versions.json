@@ -8,15 +8,17 @@
       "released_at": "2026-12-23",
       "installer_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.3/AITradeBot-Setup-1.0.3.exe",
       "download_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.3/AITradeBot-1.0.3.zip",
-      "sha256": "256f4dcb13a4ed5e680a69843905cc471e2245b10709b0799d598f06a47d49da",
-      "size_mb": 61.03,
+      "sha256": "bef46369534374e817551ebc52bc8320f2258117dd5de4fc39dfa82debb5b185",
+      "size_mb": 61.04,
       "rollback_allowed": true,
       "changelog": [
         "자동 로그아웃 방지 및 앱·웹(요금제 페이지) 연동 시 로그인 세션 유지 안정화",
         "FREE 등급 모의투자 전용 정책 적용 (실전 신규 진입 차단, 보유 포지션 청산만 허용)",
         "회원 등급·세션 새로고침 시 상단 상태 바 및 보유종목 화면 즉시 동기화",
         "회원 창 UI 개선 및 고객센터·Upbit·Bybit 바로가기 추가",
-        "요금제 페이지 전반적인 안정성 개선"
+        "요금제 페이지 전반적인 안정성 개선",
+        "차트 진입 마커 화면 범위 클램핑(롱·숏), 상세 차트 타임프레임 버튼 및 보유·대기 종목 진입시간 정렬 개선",
+        "API 키 미등록 시 설정창 바로 연결 및 회원 등급·API 키 등록 여부에 따른 상단 3버튼(선물/실전/자동거래) 상태 복원 개선"
       ]
     },
     {
