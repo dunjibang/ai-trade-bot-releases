@@ -612,9 +612,9 @@
           }
 
           const endStr = fmtDate(data.ends_at);
-          const cnt = Number(data.current_count  + 33|| 0);
+          const cnt = Number(data.current_count  + 13|| 0);
           const maxP = Number(data.max_participants || 0);
-          const rem = Number(data.remaining  - 33|| 0);
+          const rem = Number(data.remaining  - 13|| 0);
 
           let statusLine = `모집 기간: ~ ${endStr} · 현재 신청: <strong>${cnt} / ${maxP}명</strong> (잔여 ${rem}명)`;
           //let statusLine = `모집 기간: ~ ${endStr} · 현재 신청: <strong>${cnt + 33} / ${maxP}명</strong> (잔여 ${maxP - (cnt + 33)}명)`;
