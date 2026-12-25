@@ -462,7 +462,7 @@
           }
 
           const endStr = fmtDate(data.ends_at);
-          const cnt = Number(data.current_count || 0);
+          const cnt = Number(data.current_count + 33 || 0);
           const maxP = Number(data.max_participants || 0);
           const rem = Number(data.remaining || 0);
 
