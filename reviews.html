@@ -436,7 +436,7 @@
         <a href="./pricing.html">요금제</a>
         <a href="./releases.html">다운로드</a>
         <a href="./reviews.html" class="active">전체 후기</a>
-        <a href="./beta.html" class="nav-beta-link">베타 테스터</a>
+        <a href="./beta.html" class="nav-beta-link">50% 이벤트</a>
         <span class="nav-user-chip" id="nav-user-chip">
           <a href="./" style="border:none;background:transparent;color:inherit;font:inherit;font-weight:800;text-decoration:none;padding:0;" title="내 계정 관리"><strong id="nav-user-nick">회원</strong></a>
           <button type="button" class="nav-logout-btn" id="nav-btn-logout">로그아웃</button>
@@ -841,8 +841,9 @@
         writeMsg.textContent = "등록 중...";
         writeMsg.className = "modal-msg info";
         try {
+          let curSession = s;
           const payload = {
-            user_id: s.user_id,
+            user_id: curSession.user_id,
             category,
             rating: category === "review" ? selectedRating : null,
             title,
@@ -850,19 +851,48 @@
             app_version: latestVer,
             is_public: true,
           };
-          const res = await fetch(`${SUPABASE_URL}/rest/v1/feedback`, {
+          let res = await fetch(`${SUPABASE_URL}/rest/v1/feedback`, {
             method: "POST",
             headers: {
               "apikey": SUPABASE_KEY,
-              "Authorization": `Bearer ${s.access_token}`,
+              "Authorization": `Bearer ${curSession.access_token}`,
               "Content-Type": "application/json",
               "Prefer": "return=minimal",
             },
             body: JSON.stringify(payload),
           });
+          if (res.status === 401 && curSession && curSession.refresh_token) {
+            try {
+              const rRef = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY },
+                body: JSON.stringify({ refresh_token: curSession.refresh_token }),
+              });
+              if (rRef.ok) {
+                const dRef = await rRef.json();
+                if (dRef && dRef.access_token) {
+                  curSession = Object.assign({}, curSession, {
+                    access_token: dRef.access_token,
+                    refresh_token: dRef.refresh_token || curSession.refresh_token,
+                  });
+                  setSession(curSession);
+                  res = await fetch(`${SUPABASE_URL}/rest/v1/feedback`, {
+                    method: "POST",
+                    headers: {
+                      "apikey": SUPABASE_KEY,
+                      "Authorization": `Bearer ${curSession.access_token}`,
+                      "Content-Type": "application/json",
+                      "Prefer": "return=minimal",
+                    },
+                    body: JSON.stringify(payload),
+                  });
+                }
+              }
+            } catch (_re) {}
+          }
           if (res.status === 401) {
             setSession(null);
-            throw new Error("로그인 세션이 만료되었습니다. 다시 로그인해 주세요.");
+            throw new Error("자동 로그아웃되었습니다. 다시 로그인해 주세요.");
           }
           if (!res.ok) {
             const errBody = await res.json().catch(() => ({}));
@@ -880,7 +910,7 @@
                 method: "POST",
                 headers: {
                   "apikey": SUPABASE_KEY,
-                  "Authorization": `Bearer ${s.access_token}`,
+                  "Authorization": `Bearer ${curSession.access_token}`,
                   "Content-Type": "application/json",
                 },
                 body: JSON.stringify({ p_cohort: "beta_1" }),

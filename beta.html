@@ -275,7 +275,7 @@
         <a href="./pricing.html">요금제</a>
         <a href="./releases.html">다운로드</a>
         <a href="./reviews.html">전체 후기</a>
-        <a href="./beta.html" class="nav-beta-link active">베타 테스터</a>
+        <a href="./beta.html" class="nav-beta-link active">50% 이벤트</a>
         <span class="nav-user-chip" id="nav-user-chip">
           <a href="./" style="border:none;background:transparent;color:inherit;font:inherit;font-weight:800;text-decoration:none;padding:0;" title="내 계정 관리"><strong id="nav-user-nick">회원</strong></a>
           <button type="button" class="nav-logout-btn" id="nav-btn-logout">로그아웃</button>
@@ -434,6 +434,38 @@
         return h;
       }
 
+      async function tryRefreshSession(sess) {
+        if (!sess || !sess.refresh_token) return null;
+        try {
+          const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY },
+            body: JSON.stringify({ refresh_token: sess.refresh_token })
+          });
+          if (!r.ok) return null;
+          const d = await r.json();
+          if (!d || !d.access_token) return null;
+          const next = Object.assign({}, sess, {
+            access_token: d.access_token,
+            refresh_token: d.refresh_token || sess.refresh_token
+          });
+          try { localStorage.setItem(SESSION_KEY, JSON.stringify(next)); } catch (_e) {}
+          return next;
+        } catch (_e) {
+          return null;
+        }
+      }
+
+      function forceLogoutLocal() {
+        try { localStorage.removeItem(SESSION_KEY); } catch (_e) {}
+        try {
+          const navWrap = document.getElementById("nav-auth-area") || document.querySelector(".nav-auth-wrap");
+          if (navWrap) {
+            navWrap.innerHTML = `<a href="./" class="nav-auth-btn">로그인 / 가입</a>`;
+          }
+        } catch (_e) {}
+      }
+
       async function loadStatus() {
         let session = getSession();
         let tokenExpired = false;
@@ -444,6 +476,18 @@
             body: JSON.stringify({ p_cohort: COHORT })
           });
           if (res.status === 401 && session) {
+            const refreshed = await tryRefreshSession(session);
+            if (refreshed) {
+              session = refreshed;
+              res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_beta_event_status`, {
+                method: "POST",
+                headers: headers(session),
+                body: JSON.stringify({ p_cohort: COHORT })
+              });
+            }
+          }
+          if (res.status === 401 && session) {
+            forceLogoutLocal();
             tokenExpired = true;
             session = null;
             res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_beta_event_status`, {
@@ -486,9 +530,9 @@
             btn.textContent = "모집 마감";
           } else if (tokenExpired) {
             btn.disabled = false;
-            btn.textContent = "다시 로그인 후 신청";
+            btn.textContent = "로그인 후 베타 1기 신청";
             msg.style.color = "#facc15";
-            msg.textContent = "로그인 세션이 만료되었습니다. 로그아웃 후 다시 로그인해 주세요.";
+            msg.textContent = "자동 로그아웃되었습니다. 다시 로그인해 주세요.";
           } else if (!session) {
             btn.disabled = false;
             btn.textContent = "로그인 후 베타 1기 신청";
@@ -508,7 +552,7 @@
       }
 
       btn.addEventListener("click", async function () {
-        const session = getSession();
+        let session = getSession();
         if (!session) {
           location.href = "./";
           return;
@@ -517,11 +561,26 @@
         btn.textContent = "신청 처리 중...";
         msg.textContent = "";
         try {
-          const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/apply_beta_event`, {
+          let res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/apply_beta_event`, {
             method: "POST",
             headers: headers(session),
             body: JSON.stringify({ p_cohort: COHORT })
           });
+          if (res.status === 401) {
+            const refreshed = await tryRefreshSession(session);
+            if (refreshed) {
+              session = refreshed;
+              res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/apply_beta_event`, {
+                method: "POST",
+                headers: headers(session),
+                body: JSON.stringify({ p_cohort: COHORT })
+              });
+            } else {
+              forceLogoutLocal();
+              location.href = "./";
+              return;
+            }
+          }
           const data = await res.json();
           if (data && data.ok) {
             msg.style.color = "#4ade80";
