@@ -51,7 +51,7 @@
     "  line-height: 1.85;",
     "  color: #64748b;",
     "  padding-top: 60px;",
-    "  padding-bottom: 16px;",
+    "  padding-bottom: 10px;",
     "}",
     "footer.site-footer .footer-biz a {",
     "  color: #94a3b8;",
