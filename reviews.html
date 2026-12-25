@@ -874,6 +874,32 @@
           syncStars();
           closeModal();
           loadReviews();
+          if (payload.category === "review") {
+            try {
+              const bRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_beta_event_status`, {
+                method: "POST",
+                headers: {
+                  "apikey": SUPABASE_KEY,
+                  "Authorization": `Bearer ${s.access_token}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ p_cohort: "beta_1" }),
+              });
+              const bData = bRes.ok ? await bRes.json().catch(() => null) : null;
+              if (bData && bData.ok && bData.applied) {
+                const disc = Number(bData.discount_rate || 0);
+                if (bData.status === "verified" && disc > 0) {
+                  alert(`🎉 축하합니다! 베타 1기 참여 인증이 완료되었습니다.\n\n소중한 후기 감사합니다!\n모의 자동진입 및 후기 확인이 완료되어 유료 구독(LITE/PRO/VIP) 평생 ${disc}% 할인이 즉시 확정되었습니다.`);
+                } else {
+                  alert("후기가 정상적으로 등록되었습니다!\n\n베타 1기 회원님은 모의 자동진입 1회 이상과 20자 이상 후기가 확인되면 유료 구독 평생 30% 할인이 자동으로 확정됩니다.");
+                }
+              } else {
+                alert("소중한 후기가 정상적으로 등록되었습니다. 감사합니다!");
+              }
+            } catch (_be) {
+              alert("소중한 후기가 정상적으로 등록되었습니다. 감사합니다!");
+            }
+          }
         } catch (err) {
           writeMsg.textContent = err.message || "등록에 실패했습니다.";
           writeMsg.className = "modal-msg";
