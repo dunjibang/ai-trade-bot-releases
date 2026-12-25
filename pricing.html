@@ -1029,7 +1029,7 @@
             if (up) {
               el.textContent = code + " 업그레이드 (₩" + up.chargeKrw.toLocaleString("ko-KR") + (discRate > 0 ? ", -" + discRate + "%" : "") + ")";
             } else if (discRate > 0 && discPrice > 0) {
-              el.textContent = code + " 평생 -" + discRate + "% (₩" + discPrice.toLocaleString("ko-KR") + ")";
+              el.textContent = code + " -" + discRate + "% (₩" + discPrice.toLocaleString("ko-KR") + ")";
             } else {
               el.textContent = DEFAULT_LABEL[code] || el.textContent;
             }

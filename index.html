@@ -485,6 +485,229 @@
       gap: 6px;
       cursor: pointer;
     }
+    /* 플로팅 베타 1기 50% 이벤트 배너 팝업 (배경 index.html 선명하게 노출, 스크롤·클릭 자유) */
+    .beta-event-wrap {
+      position: fixed;
+      top: 86px;
+      left: 26px;
+      width: 390px;
+      max-width: calc(100vw - 32px);
+      z-index: 998;
+      display: none;
+      pointer-events: none;
+    }
+    .beta-event-wrap.open {
+      display: block;
+      animation: betaPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes betaPopIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes betaShimmer {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(220%) skewX(-20deg); }
+    }
+    @keyframes betaFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes betaPulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(247, 166, 0, 0.55)); }
+      50% { filter: drop-shadow(0 0 18px rgba(250, 204, 21, 0.9)); }
+    }
+    .beta-event-card {
+      pointer-events: auto;
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      background: linear-gradient(165deg, #161f2c 0%, #0d131c 60%, #101722 100%);
+      border: 1.5px solid rgba(247, 166, 0, 0.72);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.55),
+        0 0 28px rgba(247, 166, 0, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+    }
+    .beta-event-x {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 5;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(11, 16, 22, 0.65);
+      color: #f1f5f9;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .beta-event-x:hover {
+      background: rgba(247, 166, 0, 0.9);
+      border-color: #f7a600;
+      color: #111827;
+    }
+    .beta-event-hero {
+      position: relative;
+      height: 176px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(247, 166, 0, 0.26) 0%, rgba(11, 16, 22, 0) 62%),
+        radial-gradient(circle at 82% 28%, rgba(46, 189, 133, 0.24) 0%, rgba(11, 16, 22, 0) 48%),
+        radial-gradient(circle at 18% 72%, rgba(56, 189, 248, 0.20) 0%, rgba(11, 16, 22, 0) 48%),
+        linear-gradient(135deg, #0b1016 0%, #111b2a 55%, #0c1720 100%);
+      border-bottom: 1px solid rgba(247, 166, 0, 0.35);
+    }
+    .beta-event-hero svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .beta-hero-core {
+      transform-origin: 200px 88px;
+      animation: betaPulseGlow 2.8s ease-in-out infinite, betaFloat 4.2s ease-in-out infinite;
+    }
+    .beta-event-ribbon {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f7a600 0%, #fde047 100%);
+      color: #111827;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      box-shadow: 0 4px 14px rgba(247, 166, 0, 0.45);
+    }
+    .beta-event-discount {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      overflow: hidden;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(11, 16, 22, 0.88) 0%, rgba(22, 31, 44, 0.92) 100%);
+      border: 1.5px solid #facc15;
+      color: #fde047;
+      font-size: 15px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 18px rgba(250, 204, 21, 0.28);
+    }
+    .beta-event-discount::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      animation: betaShimmer 3.2s ease-in-out infinite;
+    }
+    .beta-event-body {
+      padding: 16px 20px 14px;
+    }
+    .beta-event-body h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff 0%, #fde68a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .beta-event-sub {
+      margin: 0 0 12px;
+      font-size: 12.8px;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+    .beta-event-perks {
+      list-style: none;
+      margin: 0 0 15px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(15, 23, 36, 0.72);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      font-size: 12.6px;
+      color: #e2e8f0;
+      line-height: 1.75;
+    }
+    .beta-event-perks li::before {
+      content: "✦ ";
+      color: #f7a600;
+      font-weight: 900;
+    }
+    .beta-event-perks strong { color: #fde047; }
+    .beta-event-cta {
+      display: flex;
+      gap: 8px;
+    }
+    .beta-event-cta a,
+    .beta-event-cta button {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 900;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .beta-event-cta .ev-go {
+      flex: 1.5;
+      background: linear-gradient(90deg, #f7a600 0%, #fbbf24 100%);
+      color: #111827;
+      border: 1px solid #fbbf24;
+      box-shadow: 0 6px 18px rgba(247, 166, 0, 0.35);
+    }
+    .beta-event-cta .ev-go:hover { filter: brightness(1.08); }
+    .beta-event-cta .ev-close {
+      flex: 0.75;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+    .beta-event-cta .ev-close:hover { border-color: #64748b; }
+    .beta-event-foot {
+      margin-top: 11px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(51, 65, 85, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+    .beta-event-foot label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    @media (max-width: 640px) {
+      .beta-event-wrap {
+        top: 68px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100vw - 24px);
+      }
+      @keyframes betaPopIn {
+        from { opacity: 0; transform: translate(-50%, 18px) scale(0.97); }
+        to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      }
+    }
     .nav-auth-btn {
       background: #1a2330;
       border: 1px solid #334155;
@@ -1447,37 +1670,126 @@
       rafId = requestAnimationFrame(draw);
     })();
   </script>
-  <div class="beta-backdrop" id="beta-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="beta-modal-title">
-    <div class="beta-modal">
-      <div class="beta-modal-badge">FREE BETA · 공지</div>
-      <h2 id="beta-modal-title">무료 베타 테스터를 모집합니다</h2>
-      <p>
-        바이비트(Bybit) <strong>모의투자(Demo)</strong>로 비용 부담 없이 전 기능을 체험하고,
-        솔직한 후기와 개선 의견을 들려주실 초기 테스터분을 찾습니다.
-      </p>
-      <ul>
-        <li>FREE 등급 모의투자 <strong>전 기능 무료 이용</strong></li>
-        <li>API 키는 외부 전송 없이 <strong>본인 PC에만 안전하게 저장</strong></li>
-        <li>피드백 · 버그 제보 시 <strong>자동 업데이트</strong>로 빠른 반영</li>
-      </ul>
-      <div class="beta-modal-btns">
-        <a class="beta-btn-go" href="./beta.html">자세히 보기</a>
-        <button type="button" class="beta-btn-close" id="beta-modal-close">닫기</button>
+  <aside class="beta-event-wrap" id="beta-modal-backdrop" role="dialog" aria-label="베타 1기 50% 할인 이벤트">
+    <div class="beta-event-card">
+      <button type="button" class="beta-event-x" id="beta-modal-x" aria-label="배너 닫기">✕</button>
+      <div class="beta-event-hero">
+        <span class="beta-event-ribbon">🎉 BETA 1기 · OPEN EVENT</span>
+        <svg viewBox="0 0 400 176" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="bgLineGold" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#f7a600" stop-opacity="0.1"/>
+              <stop offset="50%" stop-color="#fde047" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#2ebd85" stop-opacity="0.95"/>
+            </linearGradient>
+            <linearGradient id="goldTextGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fef9c3"/>
+              <stop offset="45%" stop-color="#facc15"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+            <linearGradient id="offBadgeGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ef4444"/>
+              <stop offset="100%" stop-color="#f97316"/>
+            </linearGradient>
+            <radialGradient id="centerBurst" cx="50%" cy="52%" r="42%">
+              <stop offset="0%" stop-color="#facc15" stop-opacity="0.42"/>
+              <stop offset="55%" stop-color="#f7a600" stop-opacity="0.12"/>
+              <stop offset="100%" stop-color="#0b1016" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="goldGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="0.65"/>
+              <feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#f7a600" flood-opacity="0.55"/>
+            </filter>
+          </defs>
+          <!-- 은은한 그리드 & 광선 -->
+          <rect x="0" y="0" width="400" height="176" fill="url(#centerBurst)"/>
+          <g stroke="#334155" stroke-opacity="0.24" stroke-width="1">
+            <line x1="0" y1="44" x2="400" y2="44"/><line x1="0" y1="88" x2="400" y2="88"/>
+            <line x1="0" y1="132" x2="400" y2="132"/><line x1="80" y1="0" x2="80" y2="176"/>
+            <line x1="160" y1="0" x2="160" y2="176"/><line x1="240" y1="0" x2="240" y2="176"/>
+            <line x1="320" y1="0" x2="320" y2="176"/>
+          </g>
+          <!-- 빛살(Sunburst) -->
+          <g stroke="#fde047" stroke-opacity="0.14" stroke-width="2">
+            <line x1="200" y1="92" x2="60" y2="10"/><line x1="200" y1="92" x2="340" y2="10"/>
+            <line x1="200" y1="92" x2="18" y2="96"/><line x1="200" y1="92" x2="382" y2="88"/>
+            <line x1="200" y1="92" x2="120" y2="0"/><line x1="200" y1="92" x2="280" y2="0"/>
+          </g>
+          <!-- 상승 캔들차트 (좌 -> 우) -->
+          <g stroke-width="1.5" opacity="0.82">
+            <line x1="24" y1="126" x2="24" y2="154" stroke="#2ebd85"/><rect x="20" y="132" width="8" height="14" rx="1.5" fill="#2ebd85"/>
+            <line x1="44" y1="112" x2="44" y2="142" stroke="#2ebd85"/><rect x="40" y="118" width="8" height="15" rx="1.5" fill="#2ebd85"/>
+            <line x1="64" y1="116" x2="64" y2="138" stroke="#f7a600"/><rect x="60" y="122" width="8" height="10" rx="1.5" fill="#f7a600"/>
+            <line x1="84" y1="96" x2="84" y2="128" stroke="#38bdf8"/><rect x="80" y="102" width="8" height="18" rx="1.5" fill="#38bdf8"/>
+            <line x1="316" y1="68" x2="316" y2="106" stroke="#2ebd85"/><rect x="312" y="74" width="8" height="22" rx="1.5" fill="#2ebd85"/>
+            <line x1="336" y1="54" x2="336" y2="92" stroke="#facc15"/><rect x="332" y="60" width="8" height="20" rx="1.5" fill="#facc15"/>
+            <line x1="356" y1="40" x2="356" y2="78" stroke="#38bdf8"/><rect x="352" y="46" width="8" height="22" rx="1.5" fill="#38bdf8"/>
+            <line x1="376" y1="22" x2="376" y2="62" stroke="#2ebd85"/><rect x="372" y="28" width="8" height="24" rx="1.5" fill="#2ebd85"/>
+          </g>
+          <!-- 상승 추세선 -->
+          <path d="M 8 150 Q 86 122, 148 106 T 274 86 T 390 22" fill="none" stroke="url(#bgLineGold)" stroke-width="2.2" stroke-linecap="round" opacity="0.72"/>
+          <!-- 중앙 초대형 메탈릭 골드 50% OFF 그래픽 엠블럼 -->
+          <g class="beta-hero-core">
+            <!-- 입체 외곽 링 -->
+            <rect x="82" y="42" width="236" height="86" rx="22" fill="rgba(11,16,22,0.78)" stroke="url(#goldTextGrad)" stroke-width="2.2"/>
+            <rect x="88" y="48" width="224" height="74" rx="17" fill="none" stroke="#fde047" stroke-opacity="0.32" stroke-width="1.1" stroke-dasharray="6 4"/>
+            <!-- 대형 50% 숫자 -->
+            <text x="174" y="103" text-anchor="middle" font-family="'Segoe UI', 'Arial Black', 'Malgun Gothic', sans-serif" font-size="60" font-weight="900" letter-spacing="-2" fill="url(#goldTextGrad)" stroke="#78350f" stroke-width="1.6" filter="url(#goldGlow)">50%</text>
+            <!-- 우측 OFF 리본 배지 -->
+            <g transform="rotate(-10 272 78)">
+              <rect x="242" y="59" width="58" height="30" rx="9" fill="url(#offBadgeGrad)" stroke="#fef08a" stroke-width="1.5"/>
+              <text x="271" y="80" text-anchor="middle" font-family="'Segoe UI', 'Arial Black', sans-serif" font-size="18" font-weight="900" fill="#ffffff" letter-spacing="0.5">OFF</text>
+            </g>
+            <text x="271" y="108" text-anchor="middle" font-family="'Malgun Gothic', 'Segoe UI', sans-serif" font-size="11.5" font-weight="800" fill="#fde68a">반값 할인</text>
+          </g>
+          <!-- 골드 반짝임 & 컨페티 -->
+          <g fill="#fde047">
+            <polygon points="74,40 77,47 84,50 77,53 74,60 71,53 64,50 71,47" opacity="0.95"/>
+            <polygon points="326,30 328,35 333,37 328,39 326,44 324,39 319,37 324,35" opacity="0.9"/>
+            <polygon points="108,136 110,141 115,143 110,145 108,150 106,145 101,143 106,141" fill="#38bdf8" opacity="0.9"/>
+            <polygon points="292,134 294,138 298,140 294,142 292,146 290,142 286,140 290,138" fill="#2ebd85" opacity="0.9"/>
+            <rect x="46" y="66" width="8" height="4" rx="1.2" transform="rotate(-28 46 66)" fill="#f7a600" opacity="0.9"/>
+            <rect x="342" y="114" width="8" height="4" rx="1.2" transform="rotate(24 342 114)" fill="#f43f5e" opacity="0.88"/>
+            <rect x="148" y="24" width="7" height="3.5" rx="1" transform="rotate(18 148 24)" fill="#38bdf8" opacity="0.88"/>
+            <rect x="242" y="22" width="7" height="3.5" rx="1" transform="rotate(-20 242 22)" fill="#2ebd85" opacity="0.88"/>
+            <circle cx="58" cy="100" r="2.6" fill="#fde047" opacity="0.9"/>
+            <circle cx="352" cy="88" r="2.4" fill="#fde047" opacity="0.9"/>
+            <circle cx="196" cy="24" r="2.2" fill="#f7a600" opacity="0.85"/>
+          </g>
+        </svg>
+        <div class="beta-event-discount">유료 구독 50% 반값 할인 이벤트!</div>
       </div>
-      <div class="beta-modal-foot">
-        <label><input type="checkbox" id="beta-hide-today" /> 오늘 하루 보지 않기</label>
-        <span>모의투자 권장</span>
+      <div class="beta-event-body">
+        <h2 id="beta-modal-title">베타 1기 테스터 모집</h2>
+        <p class="beta-event-sub">
+          바이비트(Bybit) <strong>모의투자(Demo)</strong>로 부담 없이 체험하고,<br />
+          자동거래 기록 + 후기 작성 시 할인 혜택을 받아가세요!
+        </p>
+        <ul class="beta-event-perks">
+          <li><strong>30일 모의투자</strong> 자동거래 전 기능 무료 체험</li>
+          <li>후기 작성 시 <strong>LITE·PRO·VIP 50% 할인</strong> 자동 확정</li>
+          <li>API 키는 외부 전송 없이 <strong>본인 PC에만 안전 저장</strong></li>
+        </ul>
+        <div class="beta-event-cta">
+          <a class="ev-go" href="./beta.html">이벤트 참여하기 →</a>
+          <button type="button" class="ev-close" id="beta-modal-close">닫기</button>
+        </div>
+        <div class="beta-event-foot">
+          <label><input type="checkbox" id="beta-hide-today" /> 오늘 하루 보지 않기</label>
+          <span>모의투자 안전 체험</span>
+        </div>
       </div>
     </div>
-  </div>
+  </aside>
 
   <script>
     (function () {
       const KEY = "aitradebot_beta_popup_hide_until";
-      const backdrop = document.getElementById("beta-modal-backdrop");
+      const wrap = document.getElementById("beta-modal-backdrop");
       const btnClose = document.getElementById("beta-modal-close");
+      const btnX = document.getElementById("beta-modal-x");
       const chkHide = document.getElementById("beta-hide-today");
-      if (!backdrop) return;
+      if (!wrap) return;
 
       try {
         const until = Number(localStorage.getItem(KEY) || "0");
@@ -1490,16 +1802,14 @@
             localStorage.setItem(KEY, String(Date.now() + 24 * 60 * 60 * 1000));
           } catch (_e) {}
         }
-        backdrop.classList.remove("open");
+        wrap.classList.remove("open");
       }
 
-      backdrop.classList.add("open");
+      wrap.classList.add("open");
       if (btnClose) btnClose.addEventListener("click", closeModal);
-      backdrop.addEventListener("click", function (ev) {
-        if (ev.target === backdrop) closeModal();
-      });
+      if (btnX) btnX.addEventListener("click", closeModal);
       document.addEventListener("keydown", function (ev) {
-        if (ev.key === "Escape" && backdrop.classList.contains("open")) closeModal();
+        if (ev.key === "Escape" && wrap.classList.contains("open")) closeModal();
       });
     })();
   </script>
