@@ -189,12 +189,115 @@
       font-size: 14px;
     }
     .error { color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
-    footer {
-      margin-top: 32px;
-      text-align: center;
-      font-size: 12px;
+    footer.wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 14px;
+      max-width: 1080px;
+      margin: 48px auto 0;
+      padding: 24px 16px 38px;
+      border-top: 1px solid #223041;
       color: #64748b;
+      font-size: 12px;
     }
+    .footer-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12.5px;
+    }
+    .footer-links a {
+      color: #94a3b8;
+      text-decoration: none;
+    }
+    .footer-links a:hover { color: #f7a600; }
+    .footer-links button {
+      background: none;
+      border: none;
+      padding: 0;
+      color: #cbd5e1;
+      font: inherit;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .footer-links button:hover { color: #f7a600; }
+    .footer-biz {
+      font-size: 11.5px;
+      line-height: 1.85;
+      color: #64748b;
+      padding-top: 60px;
+      padding-bottom: 16px;
+    }
+    .legal-modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(2, 6, 23, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .legal-modal-bg.open { display: flex; }
+    .legal-modal {
+      width: min(680px, 100%);
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .legal-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .legal-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .legal-tab {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .legal-tab.active { background: #f7a600; border-color: #f7a600; color: #111827; }
+    .legal-close {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .legal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #cbd5e1;
+    }
+    .legal-body h4 { margin: 14px 0 6px; font-size: 13.5px; color: #f8fafc; }
+    .legal-body h4:first-child { margin-top: 0; }
+    .legal-body p, .legal-body li { margin: 4px 0; }
+    .legal-body ul { padding-left: 18px; margin: 4px 0 10px; }
     .topbar {
       border-bottom: 1px solid rgba(38, 49, 64, 0.75);
       background: rgba(11, 16, 22, 0.88);
@@ -490,10 +593,10 @@
       <div class="empty">불러오는 중...</div>
     </div>
 
-    <footer>
-      이메일·API 키·로그 등 민감 정보는 공개되지 않습니다. &copy; AI Trade Bot
-    </footer>
   </div>
+
+  <div id="site-footer"></div>
+  <script src="./footer.js"></script>
 
   <script>
     const SUPABASE_URL = "https://bclefyukusfssatjbkdl.supabase.co";
