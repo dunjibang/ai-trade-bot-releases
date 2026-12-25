@@ -8,8 +8,8 @@
       "released_at": "2026-12-25",
       "installer_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.4/AITradeBot-Setup-1.0.4.exe",
       "download_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.4/AITradeBot-1.0.4.zip",
-      "sha256": "10a22317fbf01681a7b62141d6608b833dea9a67e1981578e987787e74460257",
-      "size_mb": 61.04,
+      "sha256": "da348ac63f7e1d98518e22462f5e85a5895919f056382f3ed3ba98892f9c3e7d",
+      "size_mb": 61.06,
       "rollback_allowed": true,
       "changelog": [
         "이벤트 연동 (모의투자 자동거래 기록 및 후기 작성 시 50% 할인 자동 인증 안내)",
