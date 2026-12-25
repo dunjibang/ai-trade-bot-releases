@@ -379,10 +379,14 @@
         const res = await fetch("./versions.json?t=" + Date.now(), { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
-        const url = data.installer_url || "";
+        const versions = Array.isArray(data.versions) ? data.versions : [];
+        const latestVer = data.latest || data.latest_version || (versions[0] && versions[0].version) || "";
+        const latestEntry = versions.find(function (v) { return v && v.version === latestVer; }) || versions[0] || data;
+        const url = latestEntry.installer_url || latestEntry.download_url || data.installer_url || data.download_url || "";
         if (url && /^https:\/\/github\.com\//i.test(url)) {
           btn.href = url;
-          btn.textContent = `⬇ v${data.latest_version || ""} 무료 베타 받기`.replace("v 무료", "무료");
+          btn.setAttribute("download", "");
+          btn.textContent = latestVer ? `⬇ v${latestVer} 프로그램 받기` : "⬇ 프로그램 받기";
         }
       } catch (_e) {}
     })();
@@ -469,7 +473,7 @@
             if (data.status === "verified" && disc > 0) {
               statusLine += `<br /><span style="color:#4ade80;font-weight:700;">✅ 참여 인증 완료 · 유료 구독 ${disc}% 할인 확정</span>`;
             } else if (data.is_beta_active) {
-              statusLine += `<br /><span style="color:#facc15;font-weight:700;">✅ 베타 1기 신청 완료 · 모의 베타 체험 (~ ${expStr})</span>`;
+              statusLine += `<br /><span style="color:#facc15;font-weight:700;">✅ 베타 1기 신청 완료 · 모의 베타 체험 (~ ${expStr}까지 모의 자동 진입 시험후 후기에 참여)</span>`;
             } else {
               statusLine += `<br /><span style="color:#94a3b8;">신청 기록이 있습니다. (모의 체험 만료일: ${expStr})</span>`;
             }
