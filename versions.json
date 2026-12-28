@@ -8,8 +8,8 @@
       "released_at": "2026-12-28",
       "installer_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.6/AITradeBot-Setup-1.0.6.exe",
       "download_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.6/AITradeBot-1.0.6.zip",
-      "sha256": "f81d01c1c60eaf08c2972fead03770ae5e2569a80827d694afaf4e1a533d1c17",
-      "size_mb": 87.3,
+      "sha256": "803f217cdc3fea733511410462f6850a541e21f5bba75591f76f8b262d43f655",
+      "size_mb": 64.33,
       "rollback_allowed": true,
       "changelog": [
         "고래 수급 추이 차트 십자 커서·가로/세로 점선 및 좌우 드래그 과거 200봉 이동(더블클릭 최신 복귀) 추가",
