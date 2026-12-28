@@ -660,7 +660,7 @@
       btn.addEventListener("click", async function () {
         let session = getSession();
         if (!session) {
-          location.href = "./";
+          location.href = "./#signup";
           return;
         }
         btn.disabled = true;
@@ -683,7 +683,7 @@
               });
             } else {
               forceLogoutLocal();
-              location.href = "./";
+              location.href = "./#signup";
               return;
             }
           }
