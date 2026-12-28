@@ -1,8 +1,26 @@
 {
-  "latest": "1.0.5",
+  "latest": "1.0.6",
   "min_required": "1.0.0",
   "notice": "업데이트 전 실행 중인 봇을 일시정지하거나 포지션 상태를 확인하세요.",
   "versions": [
+    {
+      "version": "1.0.6",
+      "released_at": "2026-12-28",
+      "installer_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.6/AITradeBot-Setup-1.0.6.exe",
+      "download_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.6/AITradeBot-1.0.6.zip",
+      "sha256": "f81d01c1c60eaf08c2972fead03770ae5e2569a80827d694afaf4e1a533d1c17",
+      "size_mb": 87.3,
+      "rollback_allowed": true,
+      "changelog": [
+        "고래 수급 추이 차트 십자 커서·가로/세로 점선 및 좌우 드래그 과거 200봉 이동(더블클릭 최신 복귀) 추가",
+        "고래 수급 도움말을 9대 게이지·정규화 세로축·드래그 조작 기준으로 전면 최신화",
+        "작은·큰 차트 과거 500봉 자동 지연 로딩 적용 (드래그 시 계속 불러오기 및 실시간 갱신 시 이력 유지)",
+        "차트 TP/SL 단독 이동 시 상대방(수익보전 SL 등) 유지 및 SL의 수익보전↔손절대기 자유 이동 개선",
+        "분할 Reduce-Only 주문 개별 드래그·취소(✕) 지원 및 차트 주문선 Ctrl+Z 되돌리기 추가",
+        "거래량 폭발([11]) 4국면 로직 개편(상승 과열 숏·하락 투매 롱·횡보 돌파 추종) 및 24봉 방향성 원거리 대기 0.5% 보정",
+        "수동 주문 Reduce-Only 보유수량 기준 계산·버튼 비활성화, 거래 히스토리 선택 색상 유지·탭별 버튼 제한 및 도움말 보강"
+      ]
+    },
     {
       "version": "1.0.5",
       "released_at": "2026-12-26",
