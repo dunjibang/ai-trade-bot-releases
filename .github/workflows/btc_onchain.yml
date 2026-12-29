@@ -30,7 +30,7 @@ jobs:
 
       - name: Commit btc_onchain.json if changed
         run: |
-          if git diff --quiet btc_onchain.json; then
+          if [ -z "$(git status --porcelain btc_onchain.json)" ]; then
             echo "No changes to commit."
             exit 0
           fi
