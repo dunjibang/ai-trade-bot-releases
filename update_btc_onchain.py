@@ -5,10 +5,10 @@ GitHub Actions에서 하루 1회 실행해 btc_onchain.json을 갱신하는 스�
 필수 환경변수(GitHub Secrets):
   - BGEOMETRICS_API_KEY: BGeometrics(api.bgeometrics.com) API 토큰 (?token= 방식)
 
-조회 엔드포인트 (무료 플랜 지원, 하루 총 3회 호출 / 일 15회 제한 내):
-  1. /v1/realized-price/last  → Realized Price (실현가)
-  2. /v1/delta-cap/last       → Delta Cap (실현 시총 - 전체 역사 평균 시총)
-  3. /v1/supply-current/last  → 현재 유통량 (BTC)
+조회 엔드포인트 (무료 플랜 지원, 각 항목을 독립 조회 + 오류 시 원인 URL 출력):
+  1. /v1/realized-price   → Realized Price (실현가)
+  2. /v1/delta-cap        → Delta Cap (실현 시총 - 전체 역사 평균 시총)
+  3. /v1/supply-current   → 현재 유통량 (BTC)
   → Delta Price = Delta Cap / Supply Current
 """
 
@@ -48,15 +48,29 @@ def _build_url(path: str) -> str:
 
 
 def _fetch_json(path: str) -> Any:
-    req = urllib.request.Request(
-        _build_url(path),
-        headers={"User-Agent": "ai-trade-bot-onchain-updater/1.0"},
-    )
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    try:
+        req = urllib.request.Request(
+            _build_url(path),
+            headers={"User-Agent": "ai-trade-bot-onchain-updater/1.0"},
+        )
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        body = ""
+        try:
+            body = exc.read().decode("utf-8", errors="ignore")[:250]
+        except Exception:
+            pass
+        print(f"[WARN] {path} -> HTTP {exc.code}: {body}")
+        return None
+    except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
+        print(f"[WARN] {path} -> 요청 실패: {exc}")
+        return None
 
 
 def _extract_last(payload: Any, val_keys: Tuple[str, ...]) -> Tuple[str, Optional[float]]:
+    if payload is None:
+        return "", None
     row: Any = payload
     if isinstance(payload, dict) and isinstance(payload.get("data"), list) and payload["data"]:
         row = payload["data"][-1]
@@ -75,7 +89,6 @@ def _extract_last(payload: Any, val_keys: Tuple[str, ...]) -> Tuple[str, Optiona
                 v = _to_float(row[vk])
                 if v is not None:
                     break
-        # 키 이름이 다를 경우 첫 번째 양수 숫자 필드를 보조로 사용
         if v is None:
             for k, raw_v in row.items():
                 if k in ("d", "date", "t", "timestamp", "unixTs"):
@@ -104,41 +117,31 @@ def _load_existing(path: str) -> dict:
 def main() -> int:
     existing = _load_existing(OUTPUT_PATH)
 
-    try:
-        rp_raw = _fetch_json("/v1/realized-price/last")
-        dc_raw = _fetch_json("/v1/delta-cap/last")
-        sp_raw = _fetch_json("/v1/supply-current/last")
-    except urllib.error.HTTPError as exc:
-        body = ""
-        try:
-            body = exc.read().decode("utf-8", errors="ignore")[:300]
-        except Exception:
-            pass
-        print(f"[WARN] HTTP {exc.code} 오류: {body}")
-        return 0 if existing else 1
-    except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
-        print(f"[WARN] API 조회 실패: {exc}")
-        return 0 if existing else 1
+    rp_raw = _fetch_json("/v1/realized-price")
+    dc_raw = _fetch_json("/v1/delta-cap")
+    sp_raw = _fetch_json("/v1/supply-current")
 
     rp_date, rp_val = _extract_last(rp_raw, ("realizedPrice", "realized_price", "value", "v"))
     dc_date, dc_val = _extract_last(dc_raw, ("deltaCap", "delta_cap", "value", "v"))
     _, sp_val = _extract_last(sp_raw, ("supplyCurrent", "supply_current", "supply", "value", "v"))
 
-    if not rp_val:
-        print(f"[WARN] realized_price 파싱 실패: {str(rp_raw)[:250]}")
-        return 0 if existing else 1
+    print(f"[INFO] parsed: rp_date={rp_date} rp={rp_val} | dc_date={dc_date} dc={dc_val} | supply={sp_val}")
 
-    delta_price: Optional[float] = None
-    note = "delta_cap / supply_current"
+    if not rp_val:
+        rp_val = _to_float(existing.get("realized_price"))
+        if not rp_val:
+            print("[WARN] realized_price를 받지 못했습니다.")
+            return 1
+
     if dc_val and sp_val:
         delta_price = round(dc_val / sp_val, 2)
+        note = "delta_cap / supply_current"
     else:
-        print(f"[WARN] delta_cap={dc_val}, supply={sp_val} -> 이전 delta_price 유지")
         delta_price = _to_float(existing.get("delta_price"))
-        note = "kept previous delta_price"
+        note = "kept previous delta_price (missing delta_cap or supply)"
 
     result = {
-        "updated_date": rp_date or dc_date or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "updated_date": rp_date or dc_date or existing.get("updated_date") or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "fetched_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "realized_price": round(rp_val, 2),
         "delta_price": delta_price,
@@ -153,7 +156,7 @@ def main() -> int:
     print(
         f"[OK] {OUTPUT_PATH} 저장 완료: "
         f"date={result['updated_date']}, RP=${result['realized_price']}, "
-        f"DP=${result['delta_price']}"
+        f"DP=${result['delta_price']}, note={result['note']}"
     )
     return 0
 
