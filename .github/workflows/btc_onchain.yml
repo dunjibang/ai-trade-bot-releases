@@ -1,0 +1,41 @@
+name: Update BTC On-Chain JSON
+
+on:
+  schedule:
+    # 매일 UTC 00:15 (한국시간 오전 09:15) 1회 실행
+    - cron: "15 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-onchain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch Realized Price & Delta Price
+        env:
+          BGEOMETRICS_API_KEY: ${{ secrets.BGEOMETRICS_API_KEY }}
+          REALIZED_PRICE_PATH: /v1/realized-price
+          OUTPUT_JSON_PATH: btc_onchain.json
+        run: python update_btc_onchain.py
+
+      - name: Commit btc_onchain.json if changed
+        run: |
+          if git diff --quiet btc_onchain.json; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add btc_onchain.json
+          git commit -m "chore: update btc_onchain.json daily"
+          git push
