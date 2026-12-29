@@ -2,20 +2,20 @@
 """
 GitHub Actions에서 하루 1회 실행해 btc_onchain.json을 갱신하는 스크립트.
 
-필수 환경변수(GitHub Secrets 권장):
-  - BGEOMETRICS_API_KEY: bitcoin-data.com 무료 API 키 (일 15회 제한, 하루 1회만 호출)
+필수 환경변수(GitHub Secrets):
+  - BGEOMETRICS_API_KEY: BGeometrics(api.bgeometrics.com) API 토큰 (?token= 방식)
 
 선택 환경변수:
-  - BGEOMETRICS_BASE_URL: 기본 "https://bitcoin-data.com"
-  - REALIZED_PRICE_PATH:  기본 "/v1/realized-price" (실제 엔드포인트는 https://api.bitcoin-data.com/scalar.html 에서 확인 후 조정)
+  - BGEOMETRICS_BASE_URL: 기본 "https://api.bgeometrics.com"
+  - REALIZED_PRICE_PATH:  기본 "/v1/realized-price"
   - OUTPUT_JSON_PATH:     기본 "btc_onchain.json"
 
 동작:
-  1. Realized Price 일간 히스토리/최신값 조회
+  1. Realized Price 일간 히스토리/최신값 조회 (?token= 인증)
   2. Delta Realized Price 계산:
-       - 응답에 전체 일간 시계열이 있으면: Realized Price - AVG(Realized Price)
+       - 응답에 일간 시계열(100일 이상)이 있으면: Realized Price - AVG(Realized Price)
        - 단일 최신값만 오면: 기존 btc_onchain.json의 delta_price를 보존
-  3. 실패 시 기존 JSON을 덮어쓰지 않고 정상 종료(경고 로그만 출력)
+  3. 실패 시 기존 JSON을 덮어쓰지 않고 원인 로그만 출력
 """
 
 from __future__ import annotations
@@ -24,12 +24,13 @@ import json
 import os
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from typing import Any, List, Optional, Tuple
 
 
-BASE_URL = os.environ.get("BGEOMETRICS_BASE_URL", "https://bitcoin-data.com").rstrip("/")
+BASE_URL = os.environ.get("BGEOMETRICS_BASE_URL", "https://api.bgeometrics.com").rstrip("/")
 REALIZED_PATH = os.environ.get("REALIZED_PRICE_PATH", "/v1/realized-price")
 OUTPUT_PATH = os.environ.get("OUTPUT_JSON_PATH", "btc_onchain.json")
 API_KEY = os.environ.get("BGEOMETRICS_API_KEY", "").strip()
@@ -46,13 +47,6 @@ def _to_float(val: Any) -> Optional[float]:
 
 
 def _extract_series(payload: Any) -> List[Tuple[str, float]]:
-    """
-    다양한 REST 응답 형태에서 (날짜, realized_price) 리스트 추출.
-    지원 형태:
-      - [{"d": "2026-12-29", "realizedPrice": "52800.1"}, ...]
-      - {"data": [["2026-12-29", "52800.1"], ...]}
-      - 단일 dict {"d": "...", "realizedPrice": "..."}
-    """
     items: Any = payload
     if isinstance(payload, dict):
         if isinstance(payload.get("data"), list):
@@ -99,19 +93,37 @@ def _load_existing(path: str) -> dict:
         return {}
 
 
+def _build_url(base_url: str, path: str, token: str) -> str:
+    url = base_url + path
+    if token:
+        sep = "&" if "?" in url else "?"
+        url = f"{url}{sep}token={urllib.parse.quote(token, safe='')}"
+    return url
+
+
 def main() -> int:
     existing = _load_existing(OUTPUT_PATH)
-    url = BASE_URL + REALIZED_PATH
+    safe_url = BASE_URL + REALIZED_PATH
+    full_url = _build_url(BASE_URL, REALIZED_PATH, API_KEY)
     headers = {"User-Agent": "ai-trade-bot-onchain-updater/1.0"}
-    if API_KEY:
-        headers["x-api-key"] = API_KEY
 
     try:
-        req = urllib.request.Request(url, headers=headers)
+        req = urllib.request.Request(full_url, headers=headers)
         with urllib.request.urlopen(req, timeout=20) as resp:
             payload = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        body = ""
+        try:
+            body = exc.read().decode("utf-8", errors="ignore")[:300]
+        except Exception:
+            pass
+        print(f"[WARN] HTTP {exc.code} 오류 ({safe_url}): {body}")
+        if existing:
+            print("[INFO] 기존 btc_onchain.json을 그대로 유지합니다.")
+            return 0
+        return 1
     except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
-        print(f"[WARN] API 조회 실패 ({url}): {exc}")
+        print(f"[WARN] API 조회 실패 ({safe_url}): {exc}")
         if existing:
             print("[INFO] 기존 btc_onchain.json을 그대로 유지합니다.")
             return 0
@@ -119,7 +131,7 @@ def main() -> int:
 
     series = _extract_series(payload)
     if not series:
-        print(f"[WARN] 응답에서 realized_price를 파싱하지 못했습니다: {str(payload)[:200]}")
+        print(f"[WARN] 응답에서 realized_price를 파싱하지 못했습니다: {str(payload)[:250]}")
         return 0 if existing else 1
 
     last_date, last_rp = series[-1]
@@ -144,7 +156,7 @@ def main() -> int:
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
 
-    print(f"[OK] {OUTPUT_PATH} 저장 완료: RP=${result['realized_price']}, DP={result['delta_price']}")
+    print(f"[OK] {OUTPUT_PATH} 저장 완료: RP=${result['realized_price']}, DP={result['delta_price']}, points={len(series)}")
     return 0
 
 
