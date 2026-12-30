@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_date": "2026-12-23",
-  "fetched_at_utc": "2026-12-30T05:55:58Z",
+  "fetched_at_utc": "2026-12-30T06:24:47Z",
   "last_rotation_weekday": 2,
   "realized_price": 49492.44,
   "delta_price": null,
@@ -44,6 +44,10 @@
     "terminal_price": {
       "date": "2026-12-29",
       "value": 328367.97
+    },
+    "balanced_price": {
+      "date": "2026-12-29",
+      "value": 33679.22
     }
   }
 }
