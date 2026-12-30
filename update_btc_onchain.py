@@ -37,10 +37,10 @@ MetricSpec = Tuple[str, str, Tuple[str, ...]]
 CORE_METRICS: List[MetricSpec] = [
     ("realized_price", "/v1/realized-price", ("realizedPrice", "realized_price", "value", "v")),
     ("delta_cap", "/v1/delta-cap", ("deltaCap", "delta_cap", "value", "v")),
+    ("balanced_price", "/v1/balanced-price/last", ("balancedPrice", "balanced_price", "value", "v")),
     ("supply_current", "/v1/supply-current", ("supplyCurrent", "supply_current", "supply", "value", "v")),
     ("true_market_mean", "/v1/true-market-mean/last", ("trueMarketMean", "true_market_mean", "value", "v")),
     ("mvrv_zscore", "/v1/mvrv-zscore/last", ("mvrvZscore", "mvrv_zscore", "value", "v")),
-    ("sth_mvrv", "/v1/sth-mvrv/last", ("sthMvrv", "sth_mvrv", "value", "v")),
     ("fear_greed", "/v1/fear-greed/last", ("fearGreed", "fear_greed", "value", "v")),
 ]
 
