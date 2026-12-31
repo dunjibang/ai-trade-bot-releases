@@ -336,7 +336,7 @@
     <div class="brand">AI Trade Bot</div>
     <h1>버전 · 업데이트 내역</h1>
     <div class="notice" id="notice"></div>
-    <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(148,163,184,0.22); border-radius:10px; padding:10px 14px; font-size:12.5px; color:#cbd5e1; margin:0 0 18px; line-height:1.6;">본 프로그램은 <strong>코인 거래소 바이비트(Bybit)에서 현물·선물을 AI 자동매매를 지원하는 데스크톱 보조 프로그램</strong>입니다.<br /><span style="color:#94a3b8;">※ 신규 배포 프로그램 특성상 다운로드 경고가 뜰 수 있습니다.</span></div>
+    <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(148,163,184,0.22); border-radius:10px; padding:10px 14px; font-size:12.5px; color:#cbd5e1; margin:0 0 18px; line-height:1.6;">본 프로그램은 <strong>코인 거래소 바이비트(Bybit)에서 현물·선물 거래시 AI를 이용한 자동매매를 지원하는 데스크톱 보조 프로그램</strong>입니다.<br /><span style="color:#94a3b8;">※ 신규 배포 프로그램 특성상 다운로드 경고가 뜰 수 있습니다.</span></div>
     <div class="list" id="list">
       <div class="empty">릴리스 내역을 불러오는 중...</div>
     </div>
@@ -372,41 +372,73 @@
           host.innerHTML = `<div class="empty">등록된 릴리스가 없습니다.</div>`;
           return;
         }
-        host.innerHTML = versions.map(v => {
-          const ver = String(v.version || "").trim();
-          const isLatest = ver && ver === latest;
-          const instUrl = String(v.installer_url || "").trim();
-          const zipUrl = String(v.download_url || "").trim();
-          const hasInstUrl = instUrl && !instUrl.includes("YOUR_ORG") && instUrl.startsWith("https://");
-          const hasZipUrl = zipUrl && !zipUrl.includes("YOUR_ORG") && zipUrl.startsWith("https://");
-          const sizeTxt = Number(v.size_mb) > 0 ? ` · ${Number(v.size_mb).toFixed(1)} MB` : "";
-          const logItems = Array.isArray(v.changelog) && v.changelog.length
-            ? v.changelog.map(c => `<li>${escapeHtml(c)}</li>`).join("")
-            : `<li>안정성 및 성능 개선</li>`;
-          const btns = [];
-          if (hasInstUrl) {
-            btns.push(`<a class="dl-btn" href="${escapeHtml(instUrl)}" target="_blank" rel="noopener">⬇ v${escapeHtml(ver)} 설치 파일 (.exe)</a>`);
-          }
-          if (hasZipUrl) {
-            btns.push(`<a class="dl-btn dl-btn-portable" href="${escapeHtml(zipUrl)}" target="_blank" rel="noopener">📦 v${escapeHtml(ver)} 무설치판 (.zip)</a>`);
-          }
-          const dlHtml = btns.length
-            ? `<div style="display:flex; flex-wrap:wrap; gap:8px;">${btns.join("")}</div>`
-            : `<span class="dl-pending">정식 설치 파일 업로드 준비 중</span>`;
-          return `
-            <article class="card">
-              <div class="card-top">
-                <div class="ver-row">
-                  <span class="ver-title">v${escapeHtml(ver)}</span>
-                  ${isLatest ? '<span class="badge">최신 버전</span>' : ''}
+        const PAGE_SIZE = 3;
+        let visibleCount = PAGE_SIZE;
+
+        function renderReleases() {
+          const shown = versions.slice(0, visibleCount);
+          const cardsHtml = shown.map(v => {
+            const ver = String(v.version || "").trim();
+            const isLatest = ver && ver === latest;
+            const instUrl = String(v.installer_url || "").trim();
+            const zipUrl = String(v.download_url || "").trim();
+            const hasInstUrl = instUrl && !instUrl.includes("YOUR_ORG") && instUrl.startsWith("https://");
+            const hasZipUrl = zipUrl && !zipUrl.includes("YOUR_ORG") && zipUrl.startsWith("https://");
+            const sizeTxt = Number(v.size_mb) > 0 ? ` · ${Number(v.size_mb).toFixed(1)} MB` : "";
+            const logItems = Array.isArray(v.changelog) && v.changelog.length
+              ? v.changelog.map(c => `<li>${escapeHtml(c)}</li>`).join("")
+              : `<li>안정성 및 성능 개선</li>`;
+            const btns = [];
+            if (hasInstUrl) {
+              btns.push(`<a class="dl-btn" href="${escapeHtml(instUrl)}" target="_blank" rel="noopener">⬇ v${escapeHtml(ver)} 설치 파일 (.exe)</a>`);
+            }
+            if (hasZipUrl) {
+              btns.push(`<a class="dl-btn dl-btn-portable" href="${escapeHtml(zipUrl)}" target="_blank" rel="noopener">📦 v${escapeHtml(ver)} 무설치판 (.zip)</a>`);
+            }
+            const dlHtml = btns.length
+              ? `<div style="display:flex; flex-wrap:wrap; gap:8px;">${btns.join("")}</div>`
+              : `<span class="dl-pending">정식 설치 파일 업로드 준비 중</span>`;
+            return `
+              <article class="card">
+                <div class="card-top">
+                  <div class="ver-row">
+                    <span class="ver-title">v${escapeHtml(ver)}</span>
+                    ${isLatest ? '<span class="badge">최신 버전</span>' : ''}
+                  </div>
+                  <span class="date">${escapeHtml(v.released_at || "")}${escapeHtml(sizeTxt)}</span>
                 </div>
-                <span class="date">${escapeHtml(v.released_at || "")}${escapeHtml(sizeTxt)}</span>
-              </div>
-              <ul>${logItems}</ul>
-              ${dlHtml}
-            </article>
-          `;
-        }).join("");
+                <ul>${logItems}</ul>
+                ${dlHtml}
+              </article>
+            `;
+          }).join("");
+
+          const remaining = versions.length - shown.length;
+          let moreHtml = "";
+          if (remaining > 0) {
+            moreHtml = `<div style="text-align:center; margin-top:16px;"><button type="button" id="btn-rel-more" style="background:#1a2330; border:1px solid #334155; color:#f1f5f9; padding:10px 22px; border-radius:999px; font-size:13px; font-weight:700; cursor:pointer;">이전 버전 더 보기 (${remaining}개 남음)</button></div>`;
+          } else if (versions.length > PAGE_SIZE) {
+            moreHtml = `<div style="text-align:center; margin-top:16px;"><button type="button" id="btn-rel-fold" style="background:transparent; border:1px solid #334155; color:#94a3b8; padding:8px 18px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer;">최신 ${PAGE_SIZE}개만 보기</button></div>`;
+          }
+          host.innerHTML = cardsHtml + moreHtml;
+          const btnMore = document.getElementById("btn-rel-more");
+          if (btnMore) {
+            btnMore.addEventListener("click", () => {
+              visibleCount += 5;
+              renderReleases();
+            });
+          }
+          const btnFold = document.getElementById("btn-rel-fold");
+          if (btnFold) {
+            btnFold.addEventListener("click", () => {
+              visibleCount = PAGE_SIZE;
+              renderReleases();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            });
+          }
+        }
+
+        renderReleases();
       } catch (err) {
         host.innerHTML = `<div class="empty">릴리스 정보를 불러오지 못했습니다. (${escapeHtml(err.message)})</div>`;
       }
