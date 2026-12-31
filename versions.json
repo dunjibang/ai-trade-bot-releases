@@ -1,8 +1,26 @@
 {
-  "latest": "1.0.6",
+  "latest": "1.0.7",
   "min_required": "1.0.0",
   "notice": "업데이트 전 실행 중인 봇을 일시정지하거나 포지션 상태를 확인하세요.",
   "versions": [
+    {
+      "version": "1.0.7",
+      "released_at": "2026-12-31",
+      "installer_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.7/AITradeBot-Setup-1.0.7.exe",
+      "download_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.7/AITradeBot-1.0.7.zip",
+      "sha256": "3692eb539f5e8ea1d9b5e4ae4c8148a767f5e4528c77c55be9aed2c6e635f09e",
+      "size_mb": 64.37,
+      "rollback_allowed": true,
+      "changelog": [
+        "고래 수급·작은 차트·큰 차트에 실시간 포착 종목 독립 '자동' 전환 체크박스 및 상태 저장 추가 (고정 모드 시 비활성화 유지)",
+        "실시간 고래체결 펼치기 상태에서 세로 드래그 높이 조절 바 및 높이 저장·최대 높이 제한 추가",
+        "BTC 온체인 장기 국면 참고 창(v2, 균형 가격 등 30종 카탈로그·7일 지연 안내) 및 실시간 포착 도움말(인기 TOP 10·온체인) 추가",
+        "거래소 최대 레버리지 자동 제한 표시 동기화 (차트 상단 버튼·수동 주문 창)",
+        "자동 대기 주문 30분 경과/5% 괴리 자동 취소 및 수동(수) 주문 보호 가드 적용",
+        "[TV-1] 눌림목 추세 추종 추격 진입 방지 필터(EMA20 거리·봉 몸통·24봉 위치) 추가 및 PURE_PCT_MODE 제거",
+        "차트 진입 화살표 위치 보정(±1봉 스냅·체결가 기준), 지정가 주문 ID 반환·상태 재확인 보강 및 업비트 계좌확인 바로가기 정리"
+      ]
+    },
     {
       "version": "1.0.6",
       "released_at": "2026-12-28",
