@@ -677,6 +677,11 @@
 
     <div id="billing-status" style="display:none;margin:0 0 18px;padding:12px 16px;border-radius:12px;border:1px solid #334155;background:#111822;font-size:13.5px;line-height:1.5;"></div>
 
+    <div id="pending-orders-panel" style="display:none;margin:0 0 18px;padding:14px 16px;border-radius:14px;border:1px solid #334155;background:rgba(17,24,34,0.92);">
+      <div style="font-size:13px;font-weight:800;color:#f7a600;margin-bottom:8px;">입금 대기 중인 신청</div>
+      <div id="pending-orders-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
     <div class="pricing-grid">
       <div class="plan-card tier-free">
         <div class="plan-code">FREE</div>
@@ -802,6 +807,10 @@
               <span class="bank-row-label">예금주</span>
               <span class="bank-row-val" id="bank-info-holder">강희자</span>
             </div>
+            <div class="bank-row" id="bank-info-credit-row" style="display:none;">
+              <span class="bank-row-label" id="bank-info-credit-label">잔여일 차감</span>
+              <span class="bank-row-val" id="bank-info-credit-val" style="color:#34d399;">-₩0</span>
+            </div>
             <div class="bank-row">
               <span class="bank-row-label">입금 금액</span>
               <span class="bank-row-val" style="color:#f7a600;">
@@ -876,6 +885,7 @@
       let currentExpiresAt = null;
       let selectedPeriod = 1;
       let modalTier = "PRO";
+      let editingOrderId = null;
 
       const subPanelEl = document.getElementById("sub-status-panel");
       const subTierBadgeEl = document.getElementById("sub-tier-badge");
@@ -887,10 +897,24 @@
         const m = Number(months || 1);
         const rawTotal = monthly * m;
         const disc = Number(PERIOD_DISCOUNT[m] || 0);
-        if (disc <= 0) return { total: rawTotal, rawTotal, monthlyAvg: monthly, discPct: 0 };
-        const total = Math.floor((rawTotal * (1 - disc)) / 1000) * 1000;
-        const monthlyAvg = Math.round(total / m);
-        return { total, rawTotal, monthlyAvg, discPct: Math.round(disc * 100) };
+        const baseTotal = disc > 0 ? Math.floor((rawTotal * (1 - disc)) / 1000) * 1000 : rawTotal;
+        const curRank = (currentTier in TIER_RANK) ? TIER_RANK[currentTier] : 0;
+        const tgtRank = (tier in TIER_RANK) ? TIER_RANK[tier] : 0;
+        let creditKrw = 0;
+        let remDays = 0;
+        if (curRank > 0 && curRank < tgtRank && currentExpiresAt) {
+          const expMs = new Date(currentExpiresAt).getTime();
+          const nowMs = Date.now();
+          if (expMs > nowMs) {
+            const remDaysRaw = Math.min(360, (expMs - nowMs) / 86400000);
+            remDays = Math.floor(remDaysRaw);
+            const curMonthly = Number(BASE_MONTHLY_KRW[currentTier] || 0);
+            creditKrw = Math.floor((curMonthly * (remDaysRaw / 30)) / 1000) * 1000;
+          }
+        }
+        const total = creditKrw > 0 ? Math.max(1000, baseTotal - creditKrw) : baseTotal;
+        const monthlyAvg = Math.round(baseTotal / m);
+        return { total, baseTotal, rawTotal, creditKrw, remDays, monthlyAvg, discPct: Math.round(disc * 100) };
       }
 
       function formatKrw(n) {
@@ -934,7 +958,9 @@
             priceEl.innerHTML = formatKrw(p.total) + "<span>/" + PERIOD_LABEL[selectedPeriod] + "</span>";
           }
           if (subEl) {
-            if (p.discPct > 0) {
+            if (p.creditKrw > 0) {
+              subEl.innerHTML = "<s>" + formatKrw(p.baseTotal) + "</s>" + currentTier + " 잔여 -" + formatKrw(p.creditKrw);
+            } else if (p.discPct > 0) {
               subEl.innerHTML = "<s>" + formatKrw(p.rawTotal) + "</s>월 환산 " + formatKrw(p.monthlyAvg);
             } else {
               subEl.textContent = "자동 청구 없음 · 30일 이용권";
@@ -998,7 +1024,10 @@
             el.style.pointerEvents = "";
             el.disabled = false;
           } else {
-            el.textContent = code + " 무통장 입금 신청";
+            const up = calcPrice(code, selectedPeriod);
+            el.textContent = up.creditKrw > 0
+              ? (code + " 업그레이드 (" + formatKrw(up.total) + ")")
+              : (code + " 무통장 입금 신청");
             el.style.opacity = "";
             el.style.cursor = "pointer";
             el.style.pointerEvents = "";
@@ -1109,10 +1138,25 @@
         const accEl = document.getElementById("bank-info-account");
         const holderEl = document.getElementById("bank-info-holder");
         const amtEl = document.getElementById("bank-info-amount");
-        if (titleEl) titleEl.textContent = modalTier + " 무통장 입금 신청 (" + PERIOD_LABEL[selectedPeriod] + ")";
+        const submitBtn = document.getElementById("bank-submit-btn");
+        const actionLabel = editingOrderId ? "무통장 입금 신청 수정" : "무통장 입금 신청";
+        if (titleEl) titleEl.textContent = modalTier + " " + actionLabel + " (" + PERIOD_LABEL[selectedPeriod] + ")";
+        if (submitBtn && !submitBtn.disabled) submitBtn.textContent = editingOrderId ? "수정 저장하기" : "입금 신청하기";
         if (nameEl) nameEl.textContent = BANK_INFO.bankName;
         if (accEl) accEl.textContent = BANK_INFO.accountNumber;
         if (holderEl) holderEl.textContent = BANK_INFO.accountHolder;
+        const creditRowEl = document.getElementById("bank-info-credit-row");
+        const creditLblEl = document.getElementById("bank-info-credit-label");
+        const creditValEl = document.getElementById("bank-info-credit-val");
+        if (creditRowEl) {
+          if (p.creditKrw > 0) {
+            creditRowEl.style.display = "flex";
+            if (creditLblEl) creditLblEl.textContent = "기존 " + currentTier + " 잔여일(" + p.remDays + "일) 차감";
+            if (creditValEl) creditValEl.textContent = "-" + formatKrw(p.creditKrw);
+          } else {
+            creditRowEl.style.display = "none";
+          }
+        }
         if (amtEl) {
           amtEl.textContent = formatKrw(p.total);
           amtEl.dataset.rawAmount = String(p.total);
@@ -1129,6 +1173,7 @@
           showStatus("먼저 홈페이지에서 로그인한 뒤 입금 신청을 진행해 주세요.", "err");
           return;
         }
+        editingOrderId = null;
         modalTier = tier;
         const formSec = document.getElementById("bank-form-sec");
         const doneSec = document.getElementById("bank-done-sec");
@@ -1141,7 +1186,30 @@
         if (bg) bg.classList.add("open");
       }
 
+      function openEditBankModal(order) {
+        const raw = localStorage.getItem(SESSION_KEY);
+        const sess = raw ? JSON.parse(raw) : null;
+        if (!sess || !sess.access_token || !sess.user_id) {
+          showStatus("먼저 홈페이지에서 로그인해 주세요.", "err");
+          return;
+        }
+        editingOrderId = order.id;
+        modalTier = String(order.tier || "PRO").toUpperCase();
+        selectedPeriod = [1, 3, 12].includes(Number(order.months)) ? Number(order.months) : 1;
+        renderPeriodPrices();
+        const formSec = document.getElementById("bank-form-sec");
+        const doneSec = document.getElementById("bank-done-sec");
+        const depInput = document.getElementById("bank-depositor-input");
+        if (formSec) formSec.style.display = "block";
+        if (doneSec) doneSec.style.display = "none";
+        if (depInput) depInput.value = String(order.depositor_name || "");
+        syncBankModal();
+        const bg = document.getElementById("bank-modal-bg");
+        if (bg) bg.classList.add("open");
+      }
+
       function closeBankModal() {
+        editingOrderId = null;
         const bg = document.getElementById("bank-modal-bg");
         if (bg) bg.classList.remove("open");
       }
@@ -1156,44 +1224,63 @@
         }
         const depInput = document.getElementById("bank-depositor-input");
         const depositorName = String((depInput && depInput.value) || "").trim();
-        if (!depositorName) {
-          alert("입금자명을 입력해 주세요.");
+        if (!depositorName || depositorName.length > 20) {
+          alert("입금자명은 1~20자로 입력해 주세요.");
           if (depInput) depInput.focus();
           return;
         }
+        const isEdit = Boolean(editingOrderId);
+        const targetOrderId = editingOrderId;
         const p = calcPrice(modalTier, selectedPeriod);
         const submitBtn = document.getElementById("bank-submit-btn");
         if (submitBtn) {
           submitBtn.disabled = true;
-          submitBtn.textContent = "신청 접수 중...";
+          submitBtn.textContent = isEdit ? "수정 저장 중..." : "신청 접수 중...";
         }
         let dbSaved = false;
         try {
-          const resp = await fetch(`${SUPABASE_URL}/rest/v1/bank_transfer_orders`, {
-            method: "POST",
-            headers: {
-              "apikey": SUPABASE_KEY,
-              "Authorization": "Bearer " + sess.access_token,
-              "Content-Type": "application/json",
-              "Prefer": "return=representation",
-            },
-            body: JSON.stringify({
-              user_id: sess.user_id,
-              email: sess.email || "",
-              nickname: sess.nickname || "",
-              tier: modalTier,
-              months: selectedPeriod,
-              amount_krw: p.total,
-              depositor_name: depositorName,
-              status: "pending",
-            }),
-          });
+          let resp;
+          if (isEdit) {
+            resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/update_my_bank_order`, {
+              method: "POST",
+              headers: {
+                "apikey": SUPABASE_KEY,
+                "Authorization": "Bearer " + sess.access_token,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                p_order_id: targetOrderId,
+                p_months: selectedPeriod,
+                p_depositor_name: depositorName,
+              }),
+            });
+          } else {
+            resp = await fetch(`${SUPABASE_URL}/rest/v1/bank_transfer_orders`, {
+              method: "POST",
+              headers: {
+                "apikey": SUPABASE_KEY,
+                "Authorization": "Bearer " + sess.access_token,
+                "Content-Type": "application/json",
+                "Prefer": "return=representation",
+              },
+              body: JSON.stringify({
+                user_id: sess.user_id,
+                email: sess.email || "",
+                nickname: sess.nickname || "",
+                tier: modalTier,
+                months: selectedPeriod,
+                amount_krw: p.total,
+                depositor_name: depositorName,
+                status: "pending",
+              }),
+            });
+          }
           if (resp.status === 401) {
             const refreshed = await refreshWebSession();
             if (refreshed) {
               if (submitBtn) {
                 submitBtn.disabled = false;
-                submitBtn.textContent = "입금 신청하기";
+                submitBtn.textContent = isEdit ? "수정 저장하기" : "입금 신청하기";
               }
               return submitBankOrder();
             }
@@ -1205,14 +1292,16 @@
             dbSaved = true;
           } else {
             const errJson = await resp.json().catch(() => ({}));
-            showStatus("신청 저장 참고: " + (errJson.message || ("HTTP " + resp.status)) + " (관리자 확인 필요)", "info");
+            showStatus((isEdit ? "수정 실패: " : "신청 저장 참고: ") + (errJson.message || ("HTTP " + resp.status)), isEdit ? "err" : "info");
+            if (isEdit) return;
           }
         } catch (_e) {
-          showStatus("네트워크 오류로 자동 접수는 실패했습니다. 아래 계좌 정보로 이체 후 관리자에게 알려주세요.", "err");
+          showStatus("네트워크 오류로 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.", "err");
+          if (isEdit) return;
         } finally {
           if (submitBtn) {
             submitBtn.disabled = false;
-            submitBtn.textContent = "입금 신청하기";
+            submitBtn.textContent = isEdit ? "수정 저장하기" : "입금 신청하기";
           }
         }
 
@@ -1220,15 +1309,26 @@
         const doneSec = document.getElementById("bank-done-sec");
         const sumEl = document.getElementById("bank-done-summary");
         if (sumEl) {
+          const creditRow = p.creditKrw > 0
+            ? '<div class="bank-row"><span class="bank-row-label">기존 ' + currentTier + ' 잔여일 차감</span><span class="bank-row-val" style="color:#34d399;">-' + formatKrw(p.creditKrw) + '</span></div>'
+            : '';
           sumEl.innerHTML =
             '<div class="bank-row"><span class="bank-row-label">상품</span><span class="bank-row-val">' + modalTier + ' · ' + PERIOD_LABEL[selectedPeriod] + '</span></div>' +
             '<div class="bank-row"><span class="bank-row-label">입금 계좌</span><span class="bank-row-val">' + BANK_INFO.bankName + ' ' + BANK_INFO.accountNumber + '</span></div>' +
             '<div class="bank-row"><span class="bank-row-label">예금주</span><span class="bank-row-val">' + BANK_INFO.accountHolder + '</span></div>' +
+            creditRow +
             '<div class="bank-row"><span class="bank-row-label">입금 금액</span><span class="bank-row-val" style="color:#f7a600;">' + formatKrw(p.total) + '</span></div>' +
             '<div class="bank-row"><span class="bank-row-label">입금자명</span><span class="bank-row-val">' + depositorName + '</span></div>';
         }
         if (dbSaved) {
-          showStatus(modalTier + " " + PERIOD_LABEL[selectedPeriod] + " 무통장 입금 신청 완료! (" + formatKrw(p.total) + ", 입금자명: " + depositorName + ")", modalTier);
+          editingOrderId = null;
+          showStatus(
+            modalTier + " " + PERIOD_LABEL[selectedPeriod] +
+            (isEdit ? " 입금 신청이 수정되었습니다! (" : " 무통장 입금 신청 완료! (") +
+            formatKrw(p.total) + ", 입금자명: " + depositorName + ")",
+            modalTier
+          );
+          loadPendingOrders();
         }
         if (formSec) formSec.style.display = "none";
         if (doneSec) doneSec.style.display = "block";
@@ -1320,6 +1420,156 @@
         });
       }
 
+      async function loadPendingOrders(allowRetry) {
+        if (allowRetry === undefined) allowRetry = true;
+        const panel = document.getElementById("pending-orders-panel");
+        const listEl = document.getElementById("pending-orders-list");
+        if (!panel || !listEl) return;
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          const sess = raw ? JSON.parse(raw) : null;
+          if (!sess || !sess.access_token || !sess.user_id) {
+            panel.style.display = "none";
+            return;
+          }
+          const resp = await fetch(
+            `${SUPABASE_URL}/rest/v1/bank_transfer_orders?user_id=eq.${encodeURIComponent(sess.user_id)}&status=eq.pending&order=created_at.desc&select=id,tier,months,amount_krw,depositor_name,created_at`,
+            {
+              headers: {
+                "apikey": SUPABASE_KEY,
+                "Authorization": "Bearer " + sess.access_token,
+              },
+            }
+          );
+          if (resp.status === 401) {
+            if (allowRetry) {
+              const refreshed = await refreshWebSession();
+              if (refreshed) return loadPendingOrders(false);
+            }
+            return;
+          }
+          const rows = await resp.json().catch(() => []);
+          if (!resp.ok || !Array.isArray(rows) || rows.length === 0) {
+            panel.style.display = "none";
+            listEl.innerHTML = "";
+            return;
+          }
+          listEl.innerHTML = "";
+          rows.forEach(r => {
+            const row = document.createElement("div");
+            row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#0b1016;border:1px solid #223041;";
+            const info = document.createElement("div");
+            info.style.cssText = "font-size:13px;color:#e2e8f0;line-height:1.5;";
+            const dtStr = r.created_at ? String(r.created_at).slice(0, 10) : "-";
+            const periodTxt = PERIOD_LABEL[Number(r.months || 1)] || (r.months + "개월");
+            info.innerHTML =
+              "<strong style='color:#f7a600;'>" + r.tier + " · " + periodTxt + "</strong> · " +
+              formatKrw(r.amount_krw) +
+              " · 입금자명: <strong></strong>" +
+              " <span style='color:#94a3b8;font-size:11.5px;'>(" + dtStr + " 신청)</span>";
+            info.querySelectorAll("strong")[1].textContent = String(r.depositor_name || "");
+
+            const btns = document.createElement("div");
+            btns.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
+
+            const bAcct = document.createElement("button");
+            bAcct.type = "button";
+            bAcct.className = "bank-copy-btn";
+            bAcct.textContent = "계좌 복사";
+            bAcct.addEventListener("click", () => copyText(BANK_INFO.accountNumber, bAcct));
+
+            const bEdit = document.createElement("button");
+            bEdit.type = "button";
+            bEdit.className = "bank-copy-btn";
+            bEdit.textContent = "정보 수정";
+            bEdit.addEventListener("click", () => openEditBankModal(r));
+
+            const bCancel = document.createElement("button");
+            bCancel.type = "button";
+            bCancel.className = "bank-copy-btn";
+            bCancel.style.color = "#fca5a5";
+            bCancel.textContent = "신청 취소";
+            bCancel.addEventListener("click", () => cancelPendingOrder(r));
+
+            btns.appendChild(bAcct);
+            btns.appendChild(bEdit);
+            btns.appendChild(bCancel);
+            row.appendChild(info);
+            row.appendChild(btns);
+            listEl.appendChild(row);
+          });
+          panel.style.display = "block";
+        } catch (_e) {
+          panel.style.display = "none";
+        }
+      }
+
+      async function editPendingDepositor(order) {
+        const nextName = window.prompt(
+          "변경할 입금자명을 입력해 주세요. (1~20자)\n이체하실 때 '받는 분 통장 표시'와 똑같아야 확인이 빠릅니다.",
+          String(order.depositor_name || "")
+        );
+        if (nextName === null) return;
+        const clean = String(nextName).trim();
+        if (!clean || clean.length > 20) {
+          showStatus("입금자명은 1~20자로 입력해 주세요.", "err");
+          return;
+        }
+        const raw = localStorage.getItem(SESSION_KEY);
+        const sess = raw ? JSON.parse(raw) : null;
+        if (!sess || !sess.access_token) return;
+        try {
+          const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/update_my_bank_order_depositor`, {
+            method: "POST",
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Authorization": "Bearer " + sess.access_token,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ p_order_id: order.id, p_depositor_name: clean }),
+          });
+          if (!resp.ok) {
+            const errJson = await resp.json().catch(() => ({}));
+            showStatus("입금자명 수정 실패: " + (errJson.message || ("HTTP " + resp.status)), "err");
+            return;
+          }
+          showStatus("입금자명이 '" + clean + "'(으)로 수정되었습니다.", "ok");
+          await loadPendingOrders();
+        } catch (_e) {
+          showStatus("네트워크 오류로 수정에 실패했습니다.", "err");
+        }
+      }
+
+      async function cancelPendingOrder(order) {
+        const ok = window.confirm(
+          order.tier + " (" + formatKrw(order.amount_krw) + ", 입금자명: " + order.depositor_name + ") 입금 신청을 취소할까요?"
+        );
+        if (!ok) return;
+        const raw = localStorage.getItem(SESSION_KEY);
+        const sess = raw ? JSON.parse(raw) : null;
+        if (!sess || !sess.access_token) return;
+        try {
+          const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/cancel_my_bank_order`, {
+            method: "POST",
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Authorization": "Bearer " + sess.access_token,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ p_order_id: order.id }),
+          });
+          if (!resp.ok) {
+            const errJson = await resp.json().catch(() => ({}));
+            showStatus("신청 취소 실패: " + (errJson.message || ("HTTP " + resp.status)), "err");
+            return;
+          }
+          showStatus("입금 신청이 취소되었습니다. 원하시면 새로 신청해 주세요.", "info");
+          await loadPendingOrders();
+        } catch (_e) {
+          showStatus("네트워크 오류로 취소에 실패했습니다.", "err");
+        }
+      }
+
       renderNavAuth();
       renderPeriodPrices();
       try {
@@ -1327,6 +1577,7 @@
         const sessInit = rawInit ? JSON.parse(rawInit) : null;
         if (sessInit && sessInit.access_token && sessInit.user_id) {
           loadCurrentTier().then(() => {
+            loadPendingOrders();
             const autoTier = String(window.__ATB_AUTO_TIER || "").toUpperCase();
             window.__ATB_AUTO_TIER = "";
             if (autoTier && ["LITE", "PRO", "VIP"].includes(autoTier)) {
