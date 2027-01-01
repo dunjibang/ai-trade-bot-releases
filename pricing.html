@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>요금제 · AI Trade Bot</title>
   <link rel="icon" type="image/png" href="./logo.png" />
-  <script src="https://cdn.portone.io/v2/browser-sdk.js"></script>
   <script>
     (function () {
       const SESSION_KEY = "aitradebot_web_session";
@@ -467,6 +466,149 @@
       cursor: pointer;
       padding: 2px 6px;
     }
+    .period-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 20px;
+      padding: 5px;
+      border-radius: 999px;
+      background: #111822;
+      border: 1px solid #263445;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .period-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .period-btn:hover { color: #e2e8f0; }
+    .period-btn.active {
+      background: #f7a600;
+      color: #111827;
+    }
+    .period-disc {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16);
+      color: #6ee7b7;
+    }
+    .period-btn.active .period-disc {
+      background: rgba(17, 24, 39, 0.18);
+      color: #111827;
+    }
+    .plan-price-sub {
+      min-height: 20px;
+      margin: 2px 0 8px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .plan-price-sub s { color: #64748b; margin-right: 6px; }
+    .bank-period-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .bank-period-opt {
+      padding: 9px 8px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .bank-period-opt small {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      color: #34d399;
+      font-weight: 700;
+    }
+    .bank-period-opt.active {
+      border-color: #f7a600;
+      background: rgba(247, 166, 0, 0.12);
+      color: #fde68a;
+    }
+    .bank-info-box {
+      background: #0b1016;
+      border: 1px solid #263445;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .bank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid #1e293b;
+      font-size: 13px;
+    }
+    .bank-row:last-child { border-bottom: none; }
+    .bank-row-label { color: #94a3b8; font-size: 12.5px; white-space: nowrap; }
+    .bank-row-val {
+      color: #f8fafc;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .bank-copy-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .bank-copy-btn:hover { border-color: #f7a600; color: #f7a600; }
+    .bank-depositor-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid #334155;
+      background: #0b1016;
+      color: #f8fafc;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .bank-depositor-input:focus { outline: none; border-color: #f7a600; }
+    .bank-submit-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: none;
+      background: #f7a600;
+      color: #111827;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .bank-submit-btn:disabled { opacity: 0.6; cursor: wait; }
     .legal-body {
       padding: 18px 20px;
       overflow-y: auto;
@@ -505,11 +647,16 @@
 
   <main class="wrap">
     <div class="page-head">
-      <div class="page-pill">월간 구독 · 자동 진입·청산 전 기능 오픈</div>
+      <div class="page-pill">무통장 계좌이체 · 1개월 / 3개월 / 1년 이용권</div>
       <h1>AI Trade Bot 요금제</h1>
       <p>무료(모의)부터 유료(실전)까지 <strong>자동 주문(자동 진입·자동 청산) · AI 검수 · 고래 수급</strong> 핵심 기능을 동일하게 제공하며, 1일 실전 자동 진입 한도와 PC·계좌 수만 구분합니다.</p>
       <div style="max-width:780px;margin:16px auto 0;padding:10px 16px;border-radius:12px;border:1px solid #223041;background:rgba(17,24,34,0.85);font-size:12.5px;line-height:1.65;color:#cbd5e1;word-break:keep-all;">
-        유료 구독은 <strong style="color:#f8fafc;">신용·체크카드 월간 정기결제(30일 주기 자동 갱신)</strong>로 처리되며, <strong style="color:#f8fafc;">언제든 해지(취소) 가능</strong>합니다. 해지 시 다음 결제일부터 자동 청구가 중단되며 남은 만료일까지는 정상 이용할 수 있습니다. 카드 원본 번호와 CVC는 저장하지 않고 PG사 보안 빌링키로만 안전하게 처리됩니다.
+        유료 이용권은 <strong style="color:#f8fafc;">무통장 계좌이체(자동 청구 없음)</strong>로 결제되며, 원하시는 기간(<strong style="color:#f8fafc;">1개월 · 3개월 · 1년</strong>)을 선택해 신청하실 수 있습니다. 입금 확인 후 <strong style="color:#f8fafc;">최대 60분 이내</strong>(은행 빠른조회 주기)에 등급이 반영됩니다.
+      </div>
+      <div class="period-switch" role="tablist" aria-label="이용 기간 선택">
+        <button type="button" class="period-btn active" data-period-btn="1">1개월</button>
+        <button type="button" class="period-btn" data-period-btn="3">3개월 <span class="period-disc">-10%</span></button>
+        <button type="button" class="period-btn" data-period-btn="12">1년 <span class="period-disc">-20%</span></button>
       </div>
     </div>
 
@@ -547,7 +694,8 @@
       <div class="plan-card tier-lite" data-plan-card="LITE">
         <div class="plan-code">LITE</div>
         <div class="plan-name">라이트</div>
-        <div class="plan-price">₩39,000<span>/월</span></div>
+        <div class="plan-price" data-price-el="LITE">₩39,000<span>/1개월</span></div>
+        <div class="plan-price-sub" data-price-sub="LITE"></div>
         <div class="plan-limit">1일 자동 진입 한도 500 USDT</div>
         <ul class="plan-list">
           <li>실전 <strong>자동 진입·자동 청산</strong> 전 기능 오픈</li>
@@ -555,14 +703,15 @@
           <li>현물·선물 통합 한도 (모의 자동매매 무제한)</li>
           <li>동시 접속 1PC · 연결 1계좌</li>
         </ul>
-        <button type="button" class="plan-btn" data-subscribe-tier="LITE">LITE 테스트 정기결제</button>
+        <button type="button" class="plan-btn" data-subscribe-tier="LITE">LITE 무통장 입금 신청</button>
       </div>
 
       <div class="plan-card popular tier-pro" data-plan-card="PRO">
         <span class="plan-badge">추천</span>
         <div class="plan-code">PRO</div>
         <div class="plan-name">프로</div>
-        <div class="plan-price">₩89,000<span>/월</span></div>
+        <div class="plan-price" data-price-el="PRO">₩89,000<span>/1개월</span></div>
+        <div class="plan-price-sub" data-price-sub="PRO"></div>
         <div class="plan-limit">1일 자동 진입 한도 3,000 USDT</div>
         <ul class="plan-list">
           <li>실전 <strong>자동 진입·자동 청산</strong> 전 기능 오픈</li>
@@ -570,13 +719,14 @@
           <li>현물·선물 통합 한도 (모의 자동매매 무제한)</li>
           <li>동시 접속 1PC · 연결 1계좌</li>
         </ul>
-        <button type="button" class="plan-btn" data-subscribe-tier="PRO">PRO 테스트 정기결제</button>
+        <button type="button" class="plan-btn" data-subscribe-tier="PRO">PRO 무통장 입금 신청</button>
       </div>
 
       <div class="plan-card tier-vip" data-plan-card="VIP">
         <div class="plan-code">VIP</div>
         <div class="plan-name">VIP</div>
-        <div class="plan-price">₩179,000<span>/월</span></div>
+        <div class="plan-price" data-price-el="VIP">₩179,000<span>/1개월</span></div>
+        <div class="plan-price-sub" data-price-sub="VIP"></div>
         <div class="plan-limit">1일 자동 진입 한도 무제한</div>
         <ul class="plan-list">
           <li>실전 <strong>자동 진입·자동 청산</strong> 한도 무제한</li>
@@ -584,15 +734,15 @@
           <li>동시 접속 3PC · 연결 최대 3계좌</li>
           <li>신기능 선공개 · 우선 지원</li>
         </ul>
-        <button type="button" class="plan-btn" data-subscribe-tier="VIP">VIP 테스트 정기결제</button>
+        <button type="button" class="plan-btn" data-subscribe-tier="VIP">VIP 무통장 입금 신청</button>
       </div>
     </div>
 
     <div class="pricing-note">
       ※ <strong>1일 자동 진입 한도 기준:</strong> 실전 현물 자동 매수금 + 선물 자동 투입 증거금 통합 합계(레버리지 미반영) 기준입니다. 구독 후 첫 실전 자동 진입 시각을 기준으로 24시간마다 누적액이 0으로 초기화되며, 미사용분은 다음 날로 이월되지 않습니다. 모의투자(Demo)·수동 주문·청산(TP/SL/부분 청산)은 한도에서 제외됩니다.<br />
       ※ <strong>동시 접속(1PC) 안내:</strong> 집·사무실 등 여러 PC에서 번갈아 로그인해 사용하는 것은 가능하며, 동시 실행은 VIP(최대 3PC)에서 지원합니다.<br />
-      ※ 본 프로그램은 투자 보조 및 자동매매 실행 도구이며 수익을 보장하지 않습니다. 거래 및 손실에 대한 최종 책임은 이용자 본인에게 있습니다.<br />
-      ※ 카드 정기결제 연동 준비 중이며, 오픈 전까지는 베타 테스터 신청을 통해 먼저 체험하실 수 있습니다.
+      ※ <strong>무통장 입금 안내:</strong> 1개월(30일), 3개월(90일 · 10% 할인), 1년(360일 · 20% 할인) 이용권은 자동 갱신되지 않으며 만료일 연장 시 동일하게 신청하시면 됩니다. 동일 등급 이용 중 연장 시 기존 만료일 기준으로 기간이 합산됩니다.<br />
+      ※ 본 프로그램은 투자 보조 및 자동매매 실행 도구이며 수익을 보장하지 않습니다. 거래 및 손실에 대한 최종 책임은 이용자 본인에게 있습니다.
     </div>
   </main>
 
@@ -621,34 +771,131 @@
     </div>
   </div>
 
+  <div class="legal-modal-bg" id="bank-modal-bg" role="dialog" aria-modal="true" aria-label="무통장 입금 신청">
+    <div class="legal-modal" style="max-width:460px;">
+      <div class="legal-modal-head">
+        <div id="bank-modal-title" style="font-size:15.5px;font-weight:800;color:#f8fafc;">무통장 입금 신청</div>
+        <button type="button" class="legal-close" id="bank-modal-close" aria-label="닫기">&times;</button>
+      </div>
+      <div class="legal-body" style="padding:18px 20px;overflow-y:auto;">
+        <div id="bank-form-sec">
+          <div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:6px;">이용 기간 선택</div>
+          <div class="bank-period-grid" id="bank-period-grid">
+            <button type="button" class="bank-period-opt active" data-modal-period="1">1개월<small>30일</small></button>
+            <button type="button" class="bank-period-opt" data-modal-period="3">3개월<small>10% 할인</small></button>
+            <button type="button" class="bank-period-opt" data-modal-period="12">1년<small>20% 할인</small></button>
+          </div>
+
+          <div class="bank-info-box">
+            <div class="bank-row">
+              <span class="bank-row-label">은행</span>
+              <span class="bank-row-val" id="bank-info-name">농협은행</span>
+            </div>
+            <div class="bank-row">
+              <span class="bank-row-label">계좌번호</span>
+              <span class="bank-row-val">
+                <span id="bank-info-account">3010145941031</span>
+                <button type="button" class="bank-copy-btn" data-copy-target="bank-info-account">복사</button>
+              </span>
+            </div>
+            <div class="bank-row">
+              <span class="bank-row-label">예금주</span>
+              <span class="bank-row-val" id="bank-info-holder">강희자</span>
+            </div>
+            <div class="bank-row">
+              <span class="bank-row-label">입금 금액</span>
+              <span class="bank-row-val" style="color:#f7a600;">
+                <span id="bank-info-amount">₩0</span>
+                <button type="button" class="bank-copy-btn" id="bank-copy-amount">복사</button>
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <label for="bank-depositor-input" style="font-size:12.5px;font-weight:700;color:#cbd5e1;display:flex;justify-content:space-between;align-items:center;">
+              <span>입금자명 (동명이인 방지 코드 포함)</span>
+              <button type="button" class="bank-copy-btn" id="bank-copy-depositor">복사</button>
+            </label>
+            <input type="text" id="bank-depositor-input" class="bank-depositor-input" maxlength="12" placeholder="예: 홍길동4821" />
+            <div style="font-size:11.5px;color:#94a3b8;margin-top:5px;line-height:1.5;">
+              이체하실 때 <strong>받는 분 통장 표시(입금자명)</strong>를 위와 똑같이 입력해 주세요.
+            </div>
+          </div>
+
+          <button type="button" class="bank-submit-btn" id="bank-submit-btn">입금 신청하기</button>
+          <div style="font-size:11.5px;color:#94a3b8;margin-top:10px;line-height:1.5;">
+            ※ 농협은행 빠른조회로 <strong>60분 주기</strong> 확인 후 등급이 반영됩니다.
+          </div>
+        </div>
+
+        <div id="bank-done-sec" style="display:none;">
+          <div style="padding:14px;border-radius:12px;border:1px solid #166534;background:rgba(22,101,52,0.18);color:#86efac;font-size:13.5px;line-height:1.6;margin-bottom:14px;">
+            <strong>입금 신청이 접수되었습니다.</strong><br />
+            아래 정보로 이체해 주시면 확인 후(최대 60분 이내) 등급이 반영됩니다.
+          </div>
+          <div class="bank-info-box" id="bank-done-summary"></div>
+          <button type="button" class="bank-submit-btn" id="bank-done-close" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;">확인</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
 (function () {
-      const PORTONE_STORE_ID = "store-644bfbc3-b7c5-4655-ac16-5090ac3df18e";
-      const PORTONE_CHANNEL_KEY = "channel-key-e0b12d7b-d067-478a-bd2b-ae64aa10087f";
       const SUPABASE_URL = "https://bclefyukusfssatjbkdl.supabase.co";
       const SUPABASE_KEY = "sb_publishable_TFyCdwsdIi8ETnmCJIL6gw_M9-izLu-";
-      const BILLING_FN_URL = "https://bclefyukusfssatjbkdl.supabase.co/functions/v1/portone-billing";
       const SESSION_KEY = "aitradebot_web_session";
+
+      // 무통장 계좌 정보 (변경 시 여기만 수정)
+      const BANK_INFO = {
+        bankName: "농협은행",
+        accountNumber: "3010145941031",
+        accountHolder: "강희자",
+      };
+
+      // 요금제 월 기준가 & 기간별 할인율 (1개월 정가 / 3개월 10% / 1년 20%, 천 원 단위 절사)
+      const BASE_MONTHLY_KRW = {
+        LITE: 39000,
+        PRO: 89000,
+        VIP: 179000,
+      };
+      const PERIOD_DISCOUNT = {
+        1: 0,
+        3: 0.10,
+        12: 0.20,
+      };
+      const PERIOD_LABEL = {
+        1: "1개월",
+        3: "3개월",
+        12: "1년",
+      };
+
       const statusEl = document.getElementById("billing-status");
       const TIER_RANK = { FREE: 0, LITE: 1, PRO: 2, VIP: 3 };
-      const DEFAULT_LABEL = {
-        FREE: "무료로 시작하기",
-        LITE: "LITE 테스트 정기결제",
-        PRO: "PRO 테스트 정기결제",
-        VIP: "VIP 테스트 정기결제",
-      };
       let currentTier = "FREE";
       let currentExpiresAt = null;
-      let currentTierPrices = {};
-      let currentSub = null;
-      let currentRefund = null;
+      let selectedPeriod = 1;
+      let modalTier = "PRO";
+
       const subPanelEl = document.getElementById("sub-status-panel");
       const subTierBadgeEl = document.getElementById("sub-tier-badge");
       const subStateBadgeEl = document.getElementById("sub-state-badge");
       const subDetailTextEl = document.getElementById("sub-detail-text");
-      const btnCancelDowngrade = document.getElementById("btn-cancel-downgrade");
-      const btnRefundUnused = document.getElementById("btn-refund-unused");
-      if (btnRefundUnused) btnRefundUnused.addEventListener("click", () => refundUnusedPayment(btnRefundUnused));
+
+      function calcPrice(tier, months) {
+        const monthly = Number(BASE_MONTHLY_KRW[tier] || 0);
+        const m = Number(months || 1);
+        const rawTotal = monthly * m;
+        const disc = Number(PERIOD_DISCOUNT[m] || 0);
+        if (disc <= 0) return { total: rawTotal, rawTotal, monthlyAvg: monthly, discPct: 0 };
+        const total = Math.floor((rawTotal * (1 - disc)) / 1000) * 1000;
+        const monthlyAvg = Math.round(total / m);
+        return { total, rawTotal, monthlyAvg, discPct: Math.round(disc * 100) };
+      }
+
+      function formatKrw(n) {
+        return "₩" + Number(n || 0).toLocaleString("ko-KR");
+      }
 
       function showStatus(msg, tone) {
         if (!statusEl) return;
@@ -675,6 +922,28 @@
         return iso ? String(iso).slice(0, 10) : "-";
       }
 
+      function renderPeriodPrices() {
+        document.querySelectorAll("[data-period-btn]").forEach(btn => {
+          btn.classList.toggle("active", Number(btn.dataset.periodBtn) === selectedPeriod);
+        });
+        ["LITE", "PRO", "VIP"].forEach(tier => {
+          const p = calcPrice(tier, selectedPeriod);
+          const priceEl = document.querySelector('[data-price-el="' + tier + '"]');
+          const subEl = document.querySelector('[data-price-sub="' + tier + '"]');
+          if (priceEl) {
+            priceEl.innerHTML = formatKrw(p.total) + "<span>/" + PERIOD_LABEL[selectedPeriod] + "</span>";
+          }
+          if (subEl) {
+            if (p.discPct > 0) {
+              subEl.innerHTML = "<s>" + formatKrw(p.rawTotal) + "</s>월 환산 " + formatKrw(p.monthlyAvg);
+            } else {
+              subEl.textContent = "자동 청구 없음 · 30일 이용권";
+            }
+          }
+        });
+        applyTierButtons(currentTier, currentExpiresAt);
+      }
+
       function renderSubPanel() {
         if (!subPanelEl) return;
         const rank = (currentTier in TIER_RANK) ? TIER_RANK[currentTier] : 0;
@@ -684,271 +953,56 @@
         }
         subPanelEl.style.display = "flex";
         if (subTierBadgeEl) subTierBadgeEl.textContent = currentTier;
-
-        const expText = formatDate(currentExpiresAt);
-        const isActive = Boolean(currentSub && currentSub.status === "active");
-        const isCanceled = Boolean(currentSub && currentSub.status === "canceled");
-        const pendingTier = isActive && currentSub && currentSub.pending_tier
-          ? String(currentSub.pending_tier).toUpperCase()
-          : "";
-
-        if (isActive && pendingTier) {
-          if (subStateBadgeEl) {
-            subStateBadgeEl.textContent = "변경 예약됨 · " + pendingTier;
-            subStateBadgeEl.style.background = "rgba(247,166,0,0.16)";
-            subStateBadgeEl.style.color = "#fde68a";
-            subStateBadgeEl.style.borderColor = "#a16207";
-          }
-          if (subDetailTextEl) {
-            subDetailTextEl.textContent =
-              "만료일 " + expText + "까지 " + currentTier + " 등급이 유지되며, 다음 결제일부터 " + pendingTier + " 등급으로 전환됩니다.";
-          }
-        } else if (isActive) {
-          if (subStateBadgeEl) {
-            subStateBadgeEl.textContent = "정기결제 이용 중";
-            subStateBadgeEl.style.background = "#0f2b1f";
-            subStateBadgeEl.style.color = "#86efac";
-            subStateBadgeEl.style.borderColor = "#166534";
-          }
-          const nextBill = formatDate(currentSub.next_billing_at || currentExpiresAt);
-          if (subDetailTextEl) {
-            subDetailTextEl.textContent = "만료일: " + expText + " · 다음 결제 예정일: " + nextBill;
-          }
-        } else if (isCanceled) {
-          if (subStateBadgeEl) {
-            subStateBadgeEl.textContent = "해지 예약됨";
-            subStateBadgeEl.style.background = "rgba(127,29,29,0.28)";
-            subStateBadgeEl.style.color = "#fca5a5";
-            subStateBadgeEl.style.borderColor = "#7f1d1d";
-          }
-          if (subDetailTextEl) {
-            subDetailTextEl.textContent = "자동 결제가 중단되었습니다. " + expText + "까지 현재 등급을 계속 이용할 수 있습니다.";
-          }
-        } else {
-          if (subStateBadgeEl) {
-            subStateBadgeEl.textContent = "이용 중";
-            subStateBadgeEl.style.background = "#1e293b";
-            subStateBadgeEl.style.color = "#cbd5e1";
-            subStateBadgeEl.style.borderColor = "#334155";
-          }
-          if (subDetailTextEl) {
-            subDetailTextEl.textContent = "만료일: " + expText + " · 등록된 자동 정기결제가 없습니다.";
-          }
+        if (subStateBadgeEl) {
+          subStateBadgeEl.textContent = "이용 중";
+          subStateBadgeEl.style.background = "#0f2b1f";
+          subStateBadgeEl.style.color = "#86efac";
+          subStateBadgeEl.style.borderColor = "#166534";
         }
-
-        if (btnCancelDowngrade) btnCancelDowngrade.style.display = (isActive && pendingTier) ? "inline-block" : "none";
-        if (btnRefundUnused) {
-          if (currentRefund && currentRefund.eligible) {
-            btnRefundUnused.style.display = "inline-block";
-            btnRefundUnused.textContent = "7일 이내 전액 환불 (₩" + Number(currentRefund.amount_krw || 0).toLocaleString("ko-KR") + ")";
-          } else {
-            btnRefundUnused.style.display = "none";
-          }
-        }
-        renderCardCancelButton(isActive);
-      }
-
-      function renderCardCancelButton(isActive) {
-        document.querySelectorAll(".plan-card-cancel-btn").forEach(el => el.remove());
-        if (!isActive) return;
-        const card = document.querySelector('[data-plan-card="' + currentTier + '"]');
-        if (!card) return;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "plan-card-cancel-btn";
-        btn.textContent = "해지";
-        btn.title = "구독 해지 또는 환불";
-        btn.addEventListener("click", () => openSubManageModal());
-        card.appendChild(btn);
-      }
-
-      function closeSubManageModal() {
-        const bg = document.getElementById("sub-manage-modal-bg");
-        if (bg) bg.classList.remove("open");
-      }
-
-      function openSubManageModal() {
-        const bg = document.getElementById("sub-manage-modal-bg");
-        const descEl = document.getElementById("sub-manage-desc");
-        const cancelBtn = document.getElementById("sub-manage-cancel-btn");
-        if (!bg || !cancelBtn) return;
-
-        const expText = formatDate(currentExpiresAt);
-        if (descEl) {
-          descEl.textContent = "현재 " + currentTier + " 등급 이용 중입니다. 만료일(" + expText + ")까지는 현재 등급 혜택이 그대로 유지됩니다.";
-        }
-
-        cancelBtn.onclick = async () => {
-          closeSubManageModal();
-          await cancelSubscription();
-        };
-
-        const refundSecEl = document.getElementById("sub-manage-refund-sec");
-        const refundBtnEl = document.getElementById("sub-manage-refund-btn");
-        const refundNoteEl = document.getElementById("sub-manage-refund-note");
-        if (refundSecEl && refundBtnEl && refundNoteEl) {
-          if (currentRefund && currentRefund.eligible) {
-            refundSecEl.style.display = "block";
-            refundBtnEl.style.display = "block";
-            const amt = Number(currentRefund.amount_krw || 0);
-            refundBtnEl.textContent = "7일 이내 미사용 전액 환불 (₩" + amt.toLocaleString("ko-KR") + ")";
-            refundNoteEl.textContent = "카드 결제가 즉시 취소되며, 등급은 FREE로 바로 환원됩니다.";
-            refundBtnEl.onclick = async () => {
-              closeSubManageModal();
-              await refundUnusedPayment(refundBtnEl);
-            };
-          } else if (currentRefund && currentRefund.reason) {
-            refundSecEl.style.display = "block";
-            refundBtnEl.style.display = "none";
-            const rText = String(currentRefund.reason || "").includes("사용 이력")
-              ? "실전 자동 진입 사용 이력이 없을 경우에만 청약 철회가 가능합니다."
-              : currentRefund.reason;
-            refundNoteEl.textContent = rText;
-          } else {
-            refundSecEl.style.display = "none";
-          }
-        }
-
-        bg.classList.add("open");
-      }
-
-      async function refundUnusedPayment(triggerBtn) {
-        if (!currentRefund || !currentRefund.eligible) {
-          showStatus((currentRefund && currentRefund.reason) || "환불 가능한 미사용 결제 건이 없습니다.", "err");
-          return;
-        }
-        const amtText = "₩" + Number(currentRefund.amount_krw || 0).toLocaleString("ko-KR");
-        const confirmed = window.confirm(
-          "최근 결제 건(" + amtText + ")을 전액 환불(카드 취소)할까요?\n환불 즉시 정기결제가 종료되고 등급이 FREE로 변경됩니다."
-        );
-        if (!confirmed) return;
-        const topBtn = document.getElementById("btn-refund-unused");
-        const targetBtn = triggerBtn || topBtn;
-        const origText = targetBtn ? targetBtn.textContent : "";
-        if (topBtn) {
-          topBtn.disabled = true;
-          topBtn.textContent = "환불 처리 중...";
-        }
-        if (targetBtn && targetBtn !== topBtn) {
-          targetBtn.disabled = true;
-          targetBtn.textContent = "환불 처리 중...";
-        }
-        try {
-          const res = await callBillingAction("refund_unused");
-          if (!res.ok) {
-            showStatus("환불 실패: " + ((res.data && res.data.error) || ("HTTP " + res.status)), "err");
-            return;
-          }
-          const refunded = Number((res.data && res.data.refunded_amount_krw) || currentRefund.amount_krw || 0);
-          showStatus("전액 환불 완료! ₩" + refunded.toLocaleString("ko-KR") + " 카드 취소 접수 및 FREE 등급으로 전환되었습니다.", "ok");
-          await loadCurrentTier();
-        } catch (err) {
-          showStatus("오류: " + (err && err.message ? err.message : String(err)), "err");
-        } finally {
-          if (topBtn && topBtn.isConnected) {
-            topBtn.disabled = false;
-            topBtn.textContent = "7일 이내 전액 환불";
-          }
-          if (targetBtn && targetBtn !== topBtn && targetBtn.isConnected) {
-            targetBtn.disabled = false;
-            targetBtn.textContent = origText;
-          }
+        if (subDetailTextEl) {
+          subDetailTextEl.textContent = "만료일: " + formatDate(currentExpiresAt) + " · 무통장 이용권은 자동 청구되지 않습니다.";
         }
       }
 
-      const subManageBg = document.getElementById("sub-manage-modal-bg");
-      const subManageClose = document.getElementById("sub-manage-close");
-      if (subManageClose) subManageClose.addEventListener("click", closeSubManageModal);
-      if (subManageBg) {
-        subManageBg.addEventListener("click", (e) => { if (e.target === subManageBg) closeSubManageModal(); });
-      }
-      window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSubManageModal(); });
-
-      function calcUpgradePrice(targetTier) {
-        const curRank = (currentTier in TIER_RANK) ? TIER_RANK[currentTier] : 0;
-        const tgtRank = (targetTier in TIER_RANK) ? TIER_RANK[targetTier] : 0;
-        const fullPrice = Number(currentTierPrices[targetTier] || 0);
-        if (curRank > 0 && curRank < tgtRank && currentExpiresAt && fullPrice > 0) {
-          const expMs = new Date(currentExpiresAt).getTime();
-          const nowMs = Date.now();
-          if (expMs > nowMs) {
-            const remDaysRaw = Math.min(30, (expMs - nowMs) / (24 * 60 * 60 * 1000));
-            const curPrice = Number(currentTierPrices[currentTier] || 0);
-            const creditKrw = Math.floor((curPrice * (remDaysRaw / 30)) / 100) * 100;
-            const chargeKrw = Math.max(100, fullPrice - creditKrw);
-            return { chargeKrw, creditKrw, fullPrice };
-          }
-        }
-        return null;
-      }
-
-      function applyTierButtons(tierCode, expiresAt, tierPrices, sub, refund) {
+      function applyTierButtons(tierCode, expiresAt) {
         const t = String(tierCode || "FREE").toUpperCase();
         const rank = (t in TIER_RANK) ? TIER_RANK[t] : 0;
         currentTier = (t in TIER_RANK) ? t : "FREE";
         if (expiresAt !== undefined) currentExpiresAt = expiresAt;
-        if (tierPrices && typeof tierPrices === "object") currentTierPrices = tierPrices;
-        if (sub !== undefined) currentSub = sub;
-        if (refund !== undefined) currentRefund = refund;
-
-        const isActiveSub = Boolean(currentSub && currentSub.status === "active");
-        const pendingTier = isActiveSub && currentSub && currentSub.pending_tier
-          ? String(currentSub.pending_tier).toUpperCase()
-          : "";
 
         document.querySelectorAll("[data-tier-btn], [data-subscribe-tier]").forEach(el => {
           const code = el.dataset.tierBtn || el.dataset.subscribeTier;
           const elRank = (code in TIER_RANK) ? TIER_RANK[code] : 0;
-          const isLowerPaid = rank > 0 && elRank > 0 && elRank < rank;
-
-          if (elRank <= rank) {
-            if (elRank === rank) {
-              el.textContent = "현재 이용 중";
-            } else if (isLowerPaid && isActiveSub && pendingTier === code) {
-              el.textContent = "변경 예약됨";
-            } else {
+          if (code === "FREE") {
+            if (rank > 0) {
               el.textContent = "현재 등급에 포함";
+              el.style.opacity = "0.45";
+              el.style.pointerEvents = "none";
+            } else {
+              el.textContent = "무료로 시작하기";
+              el.style.opacity = "";
+              el.style.pointerEvents = "";
             }
+            return;
+          }
+          if (elRank < rank) {
+            el.textContent = "현재 등급에 포함";
             el.style.opacity = "0.45";
             el.style.cursor = "not-allowed";
             el.style.pointerEvents = "none";
-            if (el.tagName === "BUTTON") {
-              el.disabled = true;
-            } else {
-              el.setAttribute("aria-disabled", "true");
-              el.setAttribute("tabindex", "-1");
-            }
-          } else if (window.__ATB_TEST_MODE_ADMIN_ONLY && !window.__ATB_IS_ADMIN && currentTier === "FREE") {
-            el.textContent = "오픈 준비 중 (PG 심사 중)";
-            el.style.opacity = "0.65";
-            el.style.cursor = "not-allowed";
-            el.style.pointerEvents = "none";
-            if (el.tagName === "BUTTON") {
-              el.disabled = true;
-            } else {
-              el.setAttribute("aria-disabled", "true");
-              el.setAttribute("tabindex", "-1");
-            }
-          } else {
-            const up = calcUpgradePrice(code);
-            const discRate = Number(window.__ATB_BETA_DISCOUNT_RATE || 0);
-            const discPrice = Number((currentTierPrices && currentTierPrices[code]) || 0);
-            if (up) {
-              el.textContent = code + " 업그레이드 (₩" + up.chargeKrw.toLocaleString("ko-KR") + (discRate > 0 ? ", -" + discRate + "%" : "") + ")";
-            } else if (discRate > 0 && discPrice > 0) {
-              el.textContent = code + " -" + discRate + "% (₩" + discPrice.toLocaleString("ko-KR") + ")";
-            } else {
-              el.textContent = DEFAULT_LABEL[code] || el.textContent;
-            }
+            el.disabled = true;
+          } else if (elRank === rank) {
+            el.textContent = code + " 기간 연장하기 (" + PERIOD_LABEL[selectedPeriod] + ")";
             el.style.opacity = "";
             el.style.cursor = "pointer";
             el.style.pointerEvents = "";
-            if (el.tagName === "BUTTON") {
-              el.disabled = false;
-            } else {
-              el.removeAttribute("aria-disabled");
-              el.removeAttribute("tabindex");
-            }
+            el.disabled = false;
+          } else {
+            el.textContent = code + " 무통장 입금 신청";
+            el.style.opacity = "";
+            el.style.cursor = "pointer";
+            el.style.pointerEvents = "";
+            el.disabled = false;
           }
         });
 
@@ -960,16 +1014,13 @@
           const raw = localStorage.getItem(SESSION_KEY);
           const sess = raw ? JSON.parse(raw) : null;
           if (!sess || !sess.refresh_token) return null;
-          // Edge Function의 JWT 게이트웨이를 거치지 않고 Supabase Auth에 직접 갱신 요청
           const resp = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
             method: "POST",
             headers: {
               "apikey": SUPABASE_KEY,
               "Content-Type": "application/json",
             },
-            body: JSON.stringify({
-              refresh_token: sess.refresh_token,
-            }),
+            body: JSON.stringify({ refresh_token: sess.refresh_token }),
           });
           if (!resp.ok) return null;
           const data = await resp.json().catch(() => ({}));
@@ -989,51 +1040,10 @@
         try { localStorage.removeItem(SESSION_KEY); } catch (_e) {}
         currentTier = "FREE";
         currentExpiresAt = null;
-        currentSub = null;
-        currentRefund = null;
         if (subPanelEl) subPanelEl.style.display = "none";
-        document.querySelectorAll(".plan-card-cancel-btn").forEach(el => el.remove());
         renderNavAuth();
-        if (typeof lockButtonsForReview === "function" && window.__ATB_TEST_MODE_ADMIN_ONLY) {
-          lockButtonsForReview();
-        } else {
-          document.querySelectorAll("[data-subscribe-tier]").forEach(btn => {
-            const code = btn.dataset.subscribeTier;
-            btn.disabled = false;
-            btn.textContent = DEFAULT_LABEL[code] || btn.textContent;
-            btn.style.opacity = "";
-            btn.style.cursor = "pointer";
-            btn.style.pointerEvents = "";
-          });
-        }
+        applyTierButtons("FREE", null);
         showStatus("로그인 세션이 만료되었습니다. 다시 로그인해 주세요.", "err");
-      }
-
-      async function callBillingAction(action, payload, allowRetry) {
-        if (allowRetry === undefined) allowRetry = true;
-        const raw = localStorage.getItem(SESSION_KEY);
-        const sess = raw ? JSON.parse(raw) : null;
-        if (!sess || !sess.access_token || !sess.user_id) {
-          return { ok: false, status: 401, data: { error: "먼저 홈페이지에서 로그인해 주세요." } };
-        }
-        const resp = await fetch(BILLING_FN_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + sess.access_token,
-          },
-          body: JSON.stringify(Object.assign({ action: action }, payload || {})),
-        });
-        if (resp.status === 401) {
-          if (allowRetry) {
-            const refreshed = await refreshWebSession();
-            if (refreshed) return callBillingAction(action, payload, false);
-          }
-          forceAutoLogout();
-          return { ok: false, status: 401, data: { error: "로그인 세션이 만료되었습니다. 다시 로그인해 주세요." } };
-        }
-        const data = await resp.json().catch(() => ({}));
-        return { ok: resp.ok && Boolean(data.ok), status: resp.status, data: data };
       }
 
       async function loadCurrentTier(allowRetry) {
@@ -1042,14 +1052,15 @@
           const raw = localStorage.getItem(SESSION_KEY);
           const sess = raw ? JSON.parse(raw) : null;
           if (!sess || !sess.access_token || !sess.user_id) return false;
-          const resp = await fetch(BILLING_FN_URL, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": "Bearer " + sess.access_token,
-            },
-            body: JSON.stringify({ action: "status" }),
-          });
+          const resp = await fetch(
+            `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(sess.user_id)}&select=tier,tier_expires_at,nickname`,
+            {
+              headers: {
+                "apikey": SUPABASE_KEY,
+                "Authorization": "Bearer " + sess.access_token,
+              },
+            }
+          );
           if (resp.status === 401) {
             if (allowRetry) {
               const refreshed = await refreshWebSession();
@@ -1058,186 +1069,224 @@
             forceAutoLogout();
             return false;
           }
-          const data = await resp.json().catch(() => ({}));
-          if (resp.ok && data.ok && data.tier) {
-            window.__ATB_BETA_DISCOUNT_RATE = Number(data.discount_rate || 0);
-            window.__ATB_BASE_TIER_PRICES = data.base_tier_prices || {};
-            applyTierButtons(data.tier, data.tier_expires_at, data.tier_prices, data.subscription || null, data.refund || null);
+          const rows = await resp.json().catch(() => []);
+          if (resp.ok && Array.isArray(rows) && rows.length > 0) {
+            const p = rows[0];
+            applyTierButtons(p.tier || "FREE", p.tier_expires_at || null);
             return true;
           }
           return true;
         } catch (_e) {
-          // 조회 실패 시 기본 버튼 유지
           return true;
         }
       }
 
-      async function cancelSubscription(triggerBtn) {
-        const expText = formatDate(currentExpiresAt);
-        const confirmed = window.confirm(
-          "정기결제를 해지할까요?\n다음 결제일부터 자동 청구가 중단되며, " + expText + "까지 현재 등급(" + currentTier + ")을 계속 이용할 수 있습니다."
-        );
-        if (!confirmed) return;
-        if (triggerBtn) {
-          triggerBtn.disabled = true;
-          triggerBtn.textContent = "처리 중...";
-        }
+      function generateDepositorCode(sess) {
+        const baseRaw = String((sess && (sess.nickname || String(sess.email || "").split("@")[0])) || "회원")
+          .replace(/[^가-힣a-zA-Z0-9]/g, "")
+          .slice(0, 4) || "회원";
+        const num = String(Math.floor(1000 + Math.random() * 9000));
+        return baseRaw + num;
+      }
+
+      async function copyText(text, btn) {
         try {
-          const res = await callBillingAction("cancel");
-          if (!res.ok) {
-            showStatus("해지 실패: " + ((res.data && res.data.error) || ("HTTP " + res.status)), "err");
-            return;
+          await navigator.clipboard.writeText(String(text || ""));
+          if (btn) {
+            const orig = btn.textContent;
+            btn.textContent = "복사됨!";
+            setTimeout(() => { btn.textContent = orig; }, 1200);
           }
-          showStatus("정기결제가 해지되었습니다. " + expText + "까지 " + currentTier + " 등급을 이용할 수 있습니다.", "ok");
-          await loadCurrentTier();
-        } catch (err) {
-          showStatus("오류: " + (err && err.message ? err.message : String(err)), "err");
-        } finally {
-          if (triggerBtn && triggerBtn.isConnected) {
-            triggerBtn.disabled = false;
-            triggerBtn.textContent = "해지";
-          }
+        } catch (_e) {
+          window.prompt("아래 내용을 복사하세요:", String(text || ""));
         }
       }
 
-      async function scheduleDowngrade(targetTier) {
-        const expText = formatDate(currentExpiresAt);
-        const confirmed = window.confirm(
-          "다음 결제일부터 " + targetTier + " 등급으로 변경 예약할까요?\n만료일(" + expText + ")까지는 현재 " + currentTier + " 등급이 유지됩니다."
-        );
-        if (!confirmed) return;
-        showStatus("등급 변경 예약 처리 중...", "info");
-        try {
-          const res = await callBillingAction("schedule_downgrade", { tier: targetTier });
-          if (!res.ok) {
-            showStatus("변경 예약 실패: " + ((res.data && res.data.error) || ("HTTP " + res.status)), "err");
-            return;
-          }
-          showStatus("다음 결제일부터 " + targetTier + " 등급으로 변경 예약되었습니다.", "ok");
-          await loadCurrentTier();
-        } catch (err) {
-          showStatus("오류: " + (err && err.message ? err.message : String(err)), "err");
+      function syncBankModal() {
+        const p = calcPrice(modalTier, selectedPeriod);
+        const titleEl = document.getElementById("bank-modal-title");
+        const nameEl = document.getElementById("bank-info-name");
+        const accEl = document.getElementById("bank-info-account");
+        const holderEl = document.getElementById("bank-info-holder");
+        const amtEl = document.getElementById("bank-info-amount");
+        if (titleEl) titleEl.textContent = modalTier + " 무통장 입금 신청 (" + PERIOD_LABEL[selectedPeriod] + ")";
+        if (nameEl) nameEl.textContent = BANK_INFO.bankName;
+        if (accEl) accEl.textContent = BANK_INFO.accountNumber;
+        if (holderEl) holderEl.textContent = BANK_INFO.accountHolder;
+        if (amtEl) {
+          amtEl.textContent = formatKrw(p.total);
+          amtEl.dataset.rawAmount = String(p.total);
         }
+        document.querySelectorAll("[data-modal-period]").forEach(btn => {
+          btn.classList.toggle("active", Number(btn.dataset.modalPeriod) === selectedPeriod);
+        });
       }
 
-      async function cancelDowngrade() {
-        if (btnCancelDowngrade) {
-          btnCancelDowngrade.disabled = true;
-          btnCancelDowngrade.textContent = "취소 중...";
-        }
-        try {
-          const res = await callBillingAction("cancel_downgrade");
-          if (!res.ok) {
-            showStatus("예약 취소 실패: " + ((res.data && res.data.error) || ("HTTP " + res.status)), "err");
-            return;
-          }
-          showStatus("등급 변경 예약이 취소되었습니다. 다음 결제일에도 현재 등급이 유지됩니다.", "ok");
-          await loadCurrentTier();
-        } catch (err) {
-          showStatus("오류: " + (err && err.message ? err.message : String(err)), "err");
-        } finally {
-          if (btnCancelDowngrade) {
-            btnCancelDowngrade.disabled = false;
-            btnCancelDowngrade.textContent = "변경 예약 취소";
-          }
-        }
-      }
-
-      async function startSubscribe(tier, btn) {
+      function openBankModal(tier) {
         const raw = localStorage.getItem(SESSION_KEY);
         const sess = raw ? JSON.parse(raw) : null;
         if (!sess || !sess.access_token || !sess.user_id) {
-          showStatus("먼저 홈페이지에서 로그인한 뒤 결제를 진행해 주세요.", "err");
+          showStatus("먼저 홈페이지에서 로그인한 뒤 입금 신청을 진행해 주세요.", "err");
           return;
         }
-        if (typeof window.PortOne === "undefined" || !window.PortOne.requestIssueBillingKey) {
-          showStatus("포트원 결제 SDK를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.", "err");
-          return;
-        }
-
-        // 카드 입력창 열기 전에 세션 유효성 + 현재 등급 다시 확인 (중복/하위 결제 차단)
-        const sessionOk = await loadCurrentTier();
-        if (!sessionOk) return;
-        const latestCurRank = (currentTier in TIER_RANK) ? TIER_RANK[currentTier] : 0;
-        const latestTgtRank = (tier in TIER_RANK) ? TIER_RANK[tier] : 0;
-        if (latestCurRank > 0 && latestTgtRank <= latestCurRank) {
-          showStatus("이미 " + currentTier + " 등급을 이용 중입니다.", "info");
-          return;
-        }
-
-        const origText = btn.textContent;
-        btn.disabled = true;
-        btn.textContent = "카드 등록창 여는 중...";
-        let succeeded = false;
-        try {
-          const issueResp = await window.PortOne.requestIssueBillingKey({
-            storeId: PORTONE_STORE_ID,
-            channelKey: PORTONE_CHANNEL_KEY,
-            billingKeyMethod: "CARD",
-            issueId: "bill_" + tier.toLowerCase() + "_" + Date.now(),
-            issueName: "AI Trade Bot " + tier + " 월간 정기결제 (테스트)",
-            customer: {
-              customerId: sess.user_id,
-              fullName: sess.nickname || String(sess.email || "").split("@")[0] || "회원",
-              email: sess.email || "",
-            },
-          });
-
-          if (!issueResp || issueResp.code != null || !issueResp.billingKey) {
-            const rawMsg = String((issueResp && (issueResp.message || issueResp.pgMessage)) || "결제수단 등록을 취소하였습니다.");
-            const cleanMsg = rawMsg.replace(/^\[[^\]]+\]\s*/, "").trim();
-            const isUserCancel =
-              (issueResp && issueResp.pgCode === "PAY_PROCESS_CANCELED") ||
-              cleanMsg.includes("취소");
-            if (isUserCancel) {
-              showStatus(cleanMsg || "결제수단 등록을 취소하였습니다.", "info");
-            } else {
-              showStatus("결제 오류: " + (cleanMsg || rawMsg), "err");
-            }
-            return;
-          }
-
-          showStatus("빌링키 발급 완료! 테스트 첫 결제 승인 및 등급 반영 중...", "info");
-          btn.textContent = "결제 승인 중...";
-          const res = await callBillingAction("issue_and_charge", {
-            tier: tier,
-            billingKey: issueResp.billingKey,
-          });
-          if (!res.ok) {
-            showStatus("승인 실패: " + ((res.data && res.data.error) || ("HTTP " + res.status)), "err");
-            return;
-          }
-          const data = res.data;
-          succeeded = true;
-          const expDate = String(data.tier_expires_at || "").slice(0, 10);
-          const creditNote = Number(data.credit_krw || 0) > 0
-            ? (" / 기존 " + data.previous_tier + " 잔여 ₩" + Number(data.credit_krw).toLocaleString("ko-KR") + " 차감")
-            : "";
-          showStatus(
-            "테스트 결제 완료! " + data.tier + " 등급 반영 (만료일: " + expDate + ", 결제금액: ₩" + Number(data.amount_krw).toLocaleString("ko-KR") + creditNote + ")",
-            String(data.tier || "ok").toUpperCase()
-          );
-          await loadCurrentTier();
-        } catch (err) {
-          showStatus("오류: " + (err && err.message ? err.message : String(err)), "err");
-        } finally {
-          if (!succeeded) {
-            btn.disabled = false;
-            btn.textContent = origText;
-            applyTierButtons(currentTier);
-          }
-        }
+        modalTier = tier;
+        const formSec = document.getElementById("bank-form-sec");
+        const doneSec = document.getElementById("bank-done-sec");
+        const depInput = document.getElementById("bank-depositor-input");
+        if (formSec) formSec.style.display = "block";
+        if (doneSec) doneSec.style.display = "none";
+        if (depInput) depInput.value = generateDepositorCode(sess);
+        syncBankModal();
+        const bg = document.getElementById("bank-modal-bg");
+        if (bg) bg.classList.add("open");
       }
 
-      if (btnCancelDowngrade) btnCancelDowngrade.addEventListener("click", cancelDowngrade);
+      function closeBankModal() {
+        const bg = document.getElementById("bank-modal-bg");
+        if (bg) bg.classList.remove("open");
+      }
+
+      async function submitBankOrder() {
+        const raw = localStorage.getItem(SESSION_KEY);
+        const sess = raw ? JSON.parse(raw) : null;
+        if (!sess || !sess.access_token || !sess.user_id) {
+          showStatus("로그인 세션이 만료되었습니다. 다시 로그인해 주세요.", "err");
+          closeBankModal();
+          return;
+        }
+        const depInput = document.getElementById("bank-depositor-input");
+        const depositorName = String((depInput && depInput.value) || "").trim();
+        if (!depositorName) {
+          alert("입금자명을 입력해 주세요.");
+          if (depInput) depInput.focus();
+          return;
+        }
+        const p = calcPrice(modalTier, selectedPeriod);
+        const submitBtn = document.getElementById("bank-submit-btn");
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "신청 접수 중...";
+        }
+        let dbSaved = false;
+        try {
+          const resp = await fetch(`${SUPABASE_URL}/rest/v1/bank_transfer_orders`, {
+            method: "POST",
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Authorization": "Bearer " + sess.access_token,
+              "Content-Type": "application/json",
+              "Prefer": "return=representation",
+            },
+            body: JSON.stringify({
+              user_id: sess.user_id,
+              email: sess.email || "",
+              nickname: sess.nickname || "",
+              tier: modalTier,
+              months: selectedPeriod,
+              amount_krw: p.total,
+              depositor_name: depositorName,
+              status: "pending",
+            }),
+          });
+          if (resp.status === 401) {
+            const refreshed = await refreshWebSession();
+            if (refreshed) {
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "입금 신청하기";
+              }
+              return submitBankOrder();
+            }
+            forceAutoLogout();
+            closeBankModal();
+            return;
+          }
+          if (resp.ok) {
+            dbSaved = true;
+          } else {
+            const errJson = await resp.json().catch(() => ({}));
+            showStatus("신청 저장 참고: " + (errJson.message || ("HTTP " + resp.status)) + " (관리자 확인 필요)", "info");
+          }
+        } catch (_e) {
+          showStatus("네트워크 오류로 자동 접수는 실패했습니다. 아래 계좌 정보로 이체 후 관리자에게 알려주세요.", "err");
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "입금 신청하기";
+          }
+        }
+
+        const formSec = document.getElementById("bank-form-sec");
+        const doneSec = document.getElementById("bank-done-sec");
+        const sumEl = document.getElementById("bank-done-summary");
+        if (sumEl) {
+          sumEl.innerHTML =
+            '<div class="bank-row"><span class="bank-row-label">상품</span><span class="bank-row-val">' + modalTier + ' · ' + PERIOD_LABEL[selectedPeriod] + '</span></div>' +
+            '<div class="bank-row"><span class="bank-row-label">입금 계좌</span><span class="bank-row-val">' + BANK_INFO.bankName + ' ' + BANK_INFO.accountNumber + '</span></div>' +
+            '<div class="bank-row"><span class="bank-row-label">예금주</span><span class="bank-row-val">' + BANK_INFO.accountHolder + '</span></div>' +
+            '<div class="bank-row"><span class="bank-row-label">입금 금액</span><span class="bank-row-val" style="color:#f7a600;">' + formatKrw(p.total) + '</span></div>' +
+            '<div class="bank-row"><span class="bank-row-label">입금자명</span><span class="bank-row-val">' + depositorName + '</span></div>';
+        }
+        if (dbSaved) {
+          showStatus(modalTier + " " + PERIOD_LABEL[selectedPeriod] + " 무통장 입금 신청 완료! (" + formatKrw(p.total) + ", 입금자명: " + depositorName + ")", modalTier);
+        }
+        if (formSec) formSec.style.display = "none";
+        if (doneSec) doneSec.style.display = "block";
+      }
+
+      document.querySelectorAll("[data-period-btn]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedPeriod = Number(btn.dataset.periodBtn || 1);
+          renderPeriodPrices();
+        });
+      });
+
+      document.querySelectorAll("[data-modal-period]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedPeriod = Number(btn.dataset.modalPeriod || 1);
+          renderPeriodPrices();
+          syncBankModal();
+        });
+      });
 
       document.querySelectorAll("[data-subscribe-tier]").forEach(btn => {
         btn.style.cursor = "pointer";
         btn.style.width = "100%";
         btn.addEventListener("click", () => {
-          startSubscribe(btn.dataset.subscribeTier, btn);
+          openBankModal(btn.dataset.subscribeTier);
         });
       });
+
+      const bankModalBg = document.getElementById("bank-modal-bg");
+      const bankModalClose = document.getElementById("bank-modal-close");
+      const bankDoneClose = document.getElementById("bank-done-close");
+      const bankSubmitBtn = document.getElementById("bank-submit-btn");
+      if (bankModalClose) bankModalClose.addEventListener("click", closeBankModal);
+      if (bankDoneClose) bankDoneClose.addEventListener("click", closeBankModal);
+      if (bankSubmitBtn) bankSubmitBtn.addEventListener("click", submitBankOrder);
+      if (bankModalBg) bankModalBg.addEventListener("click", (e) => { if (e.target === bankModalBg) closeBankModal(); });
+      window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeBankModal(); });
+
+      document.querySelectorAll("[data-copy-target]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = document.getElementById(btn.dataset.copyTarget);
+          if (target) copyText(target.textContent, btn);
+        });
+      });
+      const btnCopyAmt = document.getElementById("bank-copy-amount");
+      if (btnCopyAmt) {
+        btnCopyAmt.addEventListener("click", () => {
+          const amtEl = document.getElementById("bank-info-amount");
+          copyText((amtEl && amtEl.dataset.rawAmount) || "", btnCopyAmt);
+        });
+      }
+      const btnCopyDep = document.getElementById("bank-copy-depositor");
+      if (btnCopyDep) {
+        btnCopyDep.addEventListener("click", () => {
+          const depEl = document.getElementById("bank-depositor-input");
+          copyText((depEl && depEl.value) || "", btnCopyDep);
+        });
+      }
 
       function renderNavAuth() {
         const chip = document.getElementById("nav-user-chip");
@@ -1271,61 +1320,21 @@
         });
       }
 
-      function lockButtonsForReview() {
-        document.querySelectorAll("[data-subscribe-tier]").forEach(btn => {
-          btn.disabled = true;
-          btn.textContent = "오픈 준비 중 (PG 심사 중)";
-          btn.style.opacity = "0.65";
-          btn.style.cursor = "not-allowed";
-          btn.style.pointerEvents = "none";
-        });
-      }
-
-      function lockButtonsWhileLoading() {
-        document.querySelectorAll("[data-subscribe-tier]").forEach(btn => {
-          btn.disabled = true;
-          btn.textContent = "상태 확인 중...";
-          btn.style.opacity = "0.55";
-          btn.style.cursor = "wait";
-          btn.style.pointerEvents = "none";
-        });
-      }
-
       renderNavAuth();
-      const TEST_MODE_ADMIN_ONLY = true; // 실전 PG 키 전환 시 false로 변경
-      window.__ATB_TEST_MODE_ADMIN_ONLY = TEST_MODE_ADMIN_ONLY;
+      renderPeriodPrices();
       try {
         const rawInit = localStorage.getItem(SESSION_KEY);
         const sessInit = rawInit ? JSON.parse(rawInit) : null;
-        const isLoggedIn = Boolean(sessInit && sessInit.access_token && sessInit.user_id);
-        const isAdmin = isLoggedIn && String(sessInit.email || "").trim().toLowerCase() === "dunjibang@gmail.com";
-        window.__ATB_IS_ADMIN = isAdmin;
-        if (isLoggedIn) {
-          lockButtonsWhileLoading();
-          loadCurrentTier().then((ok) => {
-            if (!ok) {
-              if (TEST_MODE_ADMIN_ONLY && !isAdmin) lockButtonsForReview();
-              return;
-            }
-            if (TEST_MODE_ADMIN_ONLY && !isAdmin && currentTier === "FREE") return;
+        if (sessInit && sessInit.access_token && sessInit.user_id) {
+          loadCurrentTier().then(() => {
             const autoTier = String(window.__ATB_AUTO_TIER || "").toUpperCase();
             window.__ATB_AUTO_TIER = "";
-            if (!autoTier || !["LITE", "PRO", "VIP"].includes(autoTier)) return;
-            const curRank = (currentTier in TIER_RANK) ? TIER_RANK[currentTier] : 0;
-            const tgtRank = (autoTier in TIER_RANK) ? TIER_RANK[autoTier] : 0;
-            if (curRank > 0 && tgtRank <= curRank) return;
-            const targetBtn = document.querySelector('[data-subscribe-tier="' + autoTier + '"]');
-            if (targetBtn && !targetBtn.disabled) {
-              showStatus(autoTier + " 카드 등록창을 열고 있습니다...", "info");
-              setTimeout(() => startSubscribe(autoTier, targetBtn), 250);
+            if (autoTier && ["LITE", "PRO", "VIP"].includes(autoTier)) {
+              setTimeout(() => openBankModal(autoTier), 200);
             }
           });
-        } else if (TEST_MODE_ADMIN_ONLY) {
-          lockButtonsForReview();
         }
-      } catch (_e) {
-        if (TEST_MODE_ADMIN_ONLY) lockButtonsForReview();
-      }
+      } catch (_e) {}
     })();
 
   </script>
