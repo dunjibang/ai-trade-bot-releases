@@ -784,6 +784,7 @@
       </div>
       <div class="legal-body" style="padding:18px 20px;overflow-y:auto;">
         <div id="bank-form-sec">
+          <div id="bank-replace-note" style="display:none;margin-bottom:10px;padding:8px 10px;border-radius:8px;border:1px solid #a16207;background:rgba(247,166,0,0.12);color:#fde68a;font-size:12px;line-height:1.45;"></div>
           <div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:6px;">이용 기간 선택</div>
           <div class="bank-period-grid" id="bank-period-grid">
             <button type="button" class="bank-period-opt active" data-modal-period="1">1개월<small>30일</small></button>
@@ -886,6 +887,7 @@
       let selectedPeriod = 1;
       let modalTier = "PRO";
       let editingOrderId = null;
+      let pendingOrdersCache = [];
 
       const subPanelEl = document.getElementById("sub-status-panel");
       const subTierBadgeEl = document.getElementById("sub-tier-badge");
@@ -1178,6 +1180,17 @@
         const formSec = document.getElementById("bank-form-sec");
         const doneSec = document.getElementById("bank-done-sec");
         const depInput = document.getElementById("bank-depositor-input");
+        const replaceNote = document.getElementById("bank-replace-note");
+        if (replaceNote) {
+          if (pendingOrdersCache.length > 0) {
+            const prev = pendingOrdersCache[0];
+            const prevPeriod = PERIOD_LABEL[Number(prev.months || 1)] || (prev.months + "개월");
+            replaceNote.textContent = "※ 기존 대기 신청(" + prev.tier + " · " + prevPeriod + ")은 새로 신청하시면 자동 취소됩니다.";
+            replaceNote.style.display = "block";
+          } else {
+            replaceNote.style.display = "none";
+          }
+        }
         if (formSec) formSec.style.display = "block";
         if (doneSec) doneSec.style.display = "none";
         if (depInput) depInput.value = generateDepositorCode(sess);
@@ -1200,6 +1213,8 @@
         const formSec = document.getElementById("bank-form-sec");
         const doneSec = document.getElementById("bank-done-sec");
         const depInput = document.getElementById("bank-depositor-input");
+        const replaceNote = document.getElementById("bank-replace-note");
+        if (replaceNote) replaceNote.style.display = "none";
         if (formSec) formSec.style.display = "block";
         if (doneSec) doneSec.style.display = "none";
         if (depInput) depInput.value = String(order.depositor_name || "");
@@ -1255,23 +1270,19 @@
               }),
             });
           } else {
-            resp = await fetch(`${SUPABASE_URL}/rest/v1/bank_transfer_orders`, {
+            resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/create_bank_transfer_order`, {
               method: "POST",
               headers: {
                 "apikey": SUPABASE_KEY,
                 "Authorization": "Bearer " + sess.access_token,
                 "Content-Type": "application/json",
-                "Prefer": "return=representation",
               },
               body: JSON.stringify({
-                user_id: sess.user_id,
-                email: sess.email || "",
-                nickname: sess.nickname || "",
-                tier: modalTier,
-                months: selectedPeriod,
-                amount_krw: p.total,
-                depositor_name: depositorName,
-                status: "pending",
+                p_tier: modalTier,
+                p_months: selectedPeriod,
+                p_depositor_name: depositorName,
+                p_email: sess.email || "",
+                p_nickname: sess.nickname || "",
               }),
             });
           }
@@ -1449,6 +1460,7 @@
             return;
           }
           const rows = await resp.json().catch(() => []);
+          pendingOrdersCache = (resp.ok && Array.isArray(rows)) ? rows : [];
           if (!resp.ok || !Array.isArray(rows) || rows.length === 0) {
             panel.style.display = "none";
             listEl.innerHTML = "";
