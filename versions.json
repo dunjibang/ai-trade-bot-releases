@@ -8,7 +8,7 @@
       "released_at": "2027-01-02",
       "installer_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.8/AITradeBot-Setup-1.0.8.exe",
       "download_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.8/AITradeBot-1.0.8.zip",
-      "sha256": "058ac6b002a90dce3db736145eebaa6bb389d28f534e5418e616e49bddb4afc7",
+      "sha256": "9db591de907987e1074c6f049f4bf026e0b185671b272bab9edd399314cd1fe6",
       "size_mb": 64.38,
       "rollback_allowed": true,
       "changelog": [
