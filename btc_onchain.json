@@ -1,37 +1,37 @@
 {
   "schema_version": 2,
-  "updated_date": "2026-12-25",
-  "fetched_at_utc": "2027-01-01T06:53:49Z",
-  "last_rotation_weekday": 4,
-  "realized_price": 49458.41,
+  "updated_date": "2026-12-26",
+  "fetched_at_utc": "2027-01-02T06:12:27Z",
+  "last_rotation_weekday": 5,
+  "realized_price": 49452.58,
   "delta_price": null,
   "source": "bgeometrics",
   "note": "kept previous delta_price (missing delta_cap or supply)",
   "disclaimer": "장기 참고 지표이며 단기 타점·수익을 보장하지 않습니다.",
   "metrics": {
     "realized_price": {
-      "date": "2026-12-25",
-      "value": 49458.41
+      "date": "2026-12-26",
+      "value": 49452.58
     },
     "supply_current": {
-      "date": "2026-12-31",
-      "value": 20132713.558117
+      "date": "2027-01-01",
+      "value": 20133163.558086
     },
     "true_market_mean": {
-      "date": "2026-12-25",
-      "value": 69506.22
+      "date": "2026-12-26",
+      "value": 69505.25
     },
     "mvrv_zscore": {
-      "date": "2026-12-25",
-      "value": 0.0137
+      "date": "2026-12-26",
+      "value": -0.0055
     },
     "sth_mvrv": {
       "date": "2026-12-23",
       "value": 0.8219
     },
     "fear_greed": {
-      "date": "2027-01-01",
-      "value": 19.0
+      "date": "2027-01-02",
+      "value": 12.0
     },
     "puell_multiple": {
       "date": "2026-12-23",
@@ -46,8 +46,8 @@
       "value": 328367.97
     },
     "balanced_price": {
-      "date": "2026-12-31",
-      "value": 33633.41
+      "date": "2027-01-01",
+      "value": 33626.14
     },
     "thermo_price": {
       "date": "2026-12-30",
@@ -72,6 +72,14 @@
     "hashribbons": {
       "date": "2026-12-31",
       "value": 949249298.89
+    },
+    "nvts": {
+      "date": "2026-12-26",
+      "value": 53.47
+    },
+    "supply_adjusted_cdd": {
+      "date": "2027-01-01",
+      "value": 0.224224
     }
   }
 }
