@@ -1,14 +1,32 @@
 {
-  "latest": "1.0.7",
+  "latest": "1.0.8",
   "min_required": "1.0.0",
   "notice": "업데이트 전 실행 중인 봇을 일시정지하거나 포지션 상태를 확인하세요.",
   "versions": [
     {
+      "version": "1.0.8",
+      "released_at": "2027-01-02",
+      "installer_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.8/AITradeBot-Setup-1.0.8.exe",
+      "download_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.8/AITradeBot-1.0.8.zip",
+      "sha256": "058ac6b002a90dce3db736145eebaa6bb389d28f534e5418e616e49bddb4afc7",
+      "size_mb": 64.38,
+      "rollback_allowed": true,
+      "changelog": [
+        "TV·고전 매매 기법 사용 및 기준봉 선택(15m·1h·4h·1d) 추가 — [TV-1]~[TV-8] + RSI 다이버전스 추격 차단 통합 관리 ([TV-6] 라벨 기준봉 동적 표시, 현물 모드 숏 자동 제외)",
+        "설정 창 우측 전면 개편: 선물/현물 병렬 2열 구역(손절·익절·수익보전·최소 24h 변동폭·박스권 돌파 [1·2])을 분리 및 하단 '↺ 설정 초기화' 통합",
+        "최소 24h 변동폭(MIN_24H_RANGE_PCT) 실제 스캔 필터 연결",
+        "RSI(14) 과매수·과매도 필터 체크박스를 하위 2개 입력칸 위로 배치 및 비활성화 연동",
+        "BTC 온체인 참고(실현가·델타가) 설정 체크박스 제거 및 하루 1회 자동 수신 상시 유지",
+        "수동 주문창 차트 클릭·직접 입력 시 가격 덮어쓰기 방지(price_seq) 및 차트 클릭 오차 허용 범위 개선",
+        "종료 시 오프라인 상태 즉시 전송(notify_offline)"
+      ]
+    },
+    {
       "version": "1.0.7",
-      "released_at": "2026-12-31",
+      "released_at": "2027-01-01",
       "installer_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.7/AITradeBot-Setup-1.0.7.exe",
       "download_url": "https://github.com/dunjibang/ai-trade-bot-releases/releases/download/v1.0.7/AITradeBot-1.0.7.zip",
-      "sha256": "3692eb539f5e8ea1d9b5e4ae4c8148a767f5e4528c77c55be9aed2c6e635f09e",
+      "sha256": "ab87b2bdc3edf80c2c76cc15175f564717b4827b8469da224ac177af3a9eb620",
       "size_mb": 64.37,
       "rollback_allowed": true,
       "changelog": [
